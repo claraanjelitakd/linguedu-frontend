@@ -1,51 +1,9 @@
 @extends('member.dashboard.main')
 
 @section('title', $materi['judul'] ?? 'Video Pembelajaran')
+@section('page_title', 'Video Pembelajaran')
 
 @section('content')
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-        .video-page-wrapper {
-            background: #111827;
-            min-height: 100vh;
-            padding: 3rem 1rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100vw;
-            margin-left: calc(50% - 50vw);
-        }
-        .video-shell {
-            width: 100%;
-            max-width: 1100px;
-        }
-        .video-shell .ratio {
-            background: #000;
-            border-radius: 1rem;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-        }
-        .video-shell .ratio > iframe,
-        .video-shell .ratio > video {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            display: block;
-        }
-        .video-next-btn {
-            position: absolute;
-            right: 1rem;
-            bottom: 1rem;
-        }
-        .video-meta {
-            width: 100%;
-            max-width: 1100px;
-            margin-top: 1.5rem;
-        }
-    </style>
-
     @php
         use Illuminate\Support\Str;
 
@@ -79,38 +37,49 @@
         }
     @endphp
 
-    <div class="video-page-wrapper">
-        <div class="video-shell position-relative">
-            <div class="ratio ratio-16x9">
+    @include('member.dashboard.partials.lesson-steps', ['active' => 1, 'slug' => $slug])
 
+    <div class="grid gap-6 xl:grid-cols-3">
+        <div class="xl:col-span-2">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-900 shadow-xl" style="aspect-ratio: 16 / 9;">
                 @if ($directVideoUrl)
                     {{-- 🎥 Pakai file mp4 / direct video --}}
-                    <video controls>
+                    <video controls class="absolute inset-0 w-full h-full">
                         <source src="{{ $directVideoUrl }}" type="video/mp4">
                         Browser kamu tidak mendukung video tag.
                     </video>
-
                 @elseif ($embedUrl)
                     {{-- ▶️ Pakai YouTube embed --}}
-                    <iframe src="{{ $embedUrl }}" title="{{ $judul }}" allowfullscreen></iframe>
-
+                    <iframe src="{{ $embedUrl }}" title="{{ $judul }}" allowfullscreen class="absolute inset-0 w-full h-full border-0"></iframe>
                 @else
-                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-secondary">
-                        Video belum tersedia.
+                    <div class="absolute inset-0 grid place-items-center text-slate-400">
+                        <div class="text-center"><i class="bi bi-camera-video-off text-4xl"></i>
+                            <p class="mt-2 mb-0">Video belum tersedia.</p>
+                        </div>
                     </div>
                 @endif
-
             </div>
 
-            <button id="nextBtn" class="btn btn-light btn-sm video-next-btn px-4 py-2 shadow-lg">
-                Lanjut ke Teori 📘
-            </button>
+            <div class="mt-5">
+                <span class="le-badge le-badge--brand"><i class="bi bi-play-circle"></i> Langkah 1 dari 3</span>
+                <h2 class="text-2xl font-extrabold mt-3 mb-2">{{ $judul }}</h2>
+                <div class="text-slate-600 leading-relaxed">{!! $teks !!}</div>
+            </div>
         </div>
 
-        <div class="video-meta text-light">
-            <h2 class="fw-bold">{{ $judul }}</h2>
-            <p class="text-secondary mb-0">{!! $teks !!}</p>
-        </div>
+        <aside class="le-card le-card__body h-fit">
+            <p class="le-eyebrow m-0">Berikutnya</p>
+            <h3 class="text-lg font-extrabold mt-2 mb-1">Pelajari teorinya</h3>
+            <p class="text-sm text-slate-500 m-0">Setelah menonton video, baca ringkasan teori lalu kerjakan kuis untuk menyelesaikan materi ini.</p>
+            <ul class="mt-4 space-y-3 list-none p-0 text-sm">
+                <li class="flex items-center gap-3"><span class="le-stat__icon le-tint-brand" style="width:36px;height:36px;font-size:16px"><i class="bi bi-play-fill"></i></span> Tonton video sampai selesai</li>
+                <li class="flex items-center gap-3"><span class="le-stat__icon le-tint-sky" style="width:36px;height:36px;font-size:16px"><i class="bi bi-book"></i></span> Baca teori & contoh</li>
+                <li class="flex items-center gap-3"><span class="le-stat__icon le-tint-amber" style="width:36px;height:36px;font-size:16px"><i class="bi bi-patch-question"></i></span> Kerjakan kuis (lulus ≥ 60)</li>
+            </ul>
+            <button id="nextBtn" class="le-btn le-btn--primary le-btn--block le-btn--lg mt-6">
+                Lanjut ke Teori <i class="bi bi-arrow-right"></i>
+            </button>
+        </aside>
     </div>
 
     <script>

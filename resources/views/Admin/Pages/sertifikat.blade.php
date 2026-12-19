@@ -3,14 +3,21 @@
 @section('title', 'Template Sertifikat')
 
 @section('content')
-    <div class="container py-5">
+    <div class="le-admin-page">
 
-        <h2 class="fw-bold mb-2">🏅 Template Sertifikat</h2>
-        <p class="text-muted mb-4">
-            Pilih Paket &amp; Bahasa, lalu tentukan teks sertifikat yang akan dipakai otomatis saat member lulus kursus
+        <div class="le-page-head">
+
+            <div>
+
+                <h1>Template Sertifikat</h1>
+
+                <p>Pilih Paket &amp; Bahasa, lalu tentukan teks sertifikat yang akan dipakai otomatis saat member lulus kursus
             tersebut.
-            Background sertifikat akan digunakan secara default (otomatis).
-        </p>
+            Background sertifikat akan digunakan secara default (otomatis).</p>
+
+            </div>
+
+        </div>
 
         {{-- FILTER: PAKET & BAHASA --}}
         <div class="card mb-4">

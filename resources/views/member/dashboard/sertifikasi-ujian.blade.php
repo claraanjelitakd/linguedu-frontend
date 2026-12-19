@@ -1,280 +1,117 @@
 @extends('member.dashboard.main')
 
 @section('title', 'Ujian Sertifikasi')
+@section('page_title', 'Ujian Sertifikasi')
 
 @section('style')
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        /* --- 1. LATAR BELAKANG MODERN (Dark Premium Theme) --- */
-        body {
-            /* Gradasi latar belakang dari Abu-abu gelap ke Biru malam */
-            background: radial-gradient(circle at top left, #334155 0%, #0f172a 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-        }
-
-        /* --- 2. KOMPONEN UI --- */
-
-        /* Gradien Utama untuk Elemen Aktif */
-        .gradient-primary {
-            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-        }
-
-        /* Kartu Soal - Glassmorphism effect */
-        .quiz-card {
-            background: rgba(255, 255, 255, 0.98);
-            border-radius: 1.25rem;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            padding: 2rem;
-            border: 2px solid transparent;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* State Aktif: Saat soal sudah dijawab */
-        .quiz-card.active {
-            border-color: #60a5fa; /* Border biru muda */
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); /* Ring focus effect */
-        }
-
-        /* Indikator visual di kiri kartu saat aktif */
-        .quiz-card.active::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 6px;
-            background: linear-gradient(to bottom, #3b82f6, #1d4ed8);
-        }
-
-        .question-text {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #1e293b;
-            margin-bottom: 1.5rem;
-            line-height: 1.6;
-        }
-
-        /* --- 3. OPSI JAWABAN --- */
-        .options-group {
-            display: flex;
-            flex-direction: column;
-            gap: 0.85rem;
-        }
-
-        .option-label {
-            display: flex;
-            align-items: center;
-            padding: 1rem 1.25rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            font-size: 1rem;
-            color: #475569;
-            font-weight: 500;
-            background: #f8fafc;
-        }
-
-        .option-label:hover {
-            border-color: #93c5fd;
-            background-color: #eff6ff;
-            transform: translateX(4px);
-        }
-
+        .quiz-card { position: relative; overflow: hidden; background: #fff; border: 1px solid #e8ecf4; border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: border-color .2s, box-shadow .2s; }
+        .quiz-card.active { border-color: #c7d2fe; box-shadow: 0 0 0 4px rgba(99,102,241,.08); }
+        .quiz-card.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(to bottom, #6366f1, #8b5cf6); }
+        .question-text { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 4px; line-height: 1.6; }
+        .options-group { display: flex; flex-direction: column; gap: 10px; }
         .option-input { display: none; }
-
-        /* State Checked */
-        .option-input:checked + .option-label {
-            background-color: #eff6ff;
-            border-color: #2563eb;
-            color: #1e40af;
-            font-weight: 600;
-            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.1);
-        }
-
-        /* --- 4. TOMBOL RESET (Hapus Jawaban) --- */
-        .btn-reset-answer {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            background: none;
-            border: none;
-            cursor: pointer;
-            margin-top: 1rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: color 0.2s;
-            padding: 0.5rem 0;
-        }
-        .btn-reset-answer:hover {
-            color: #ef4444;
-            text-decoration: underline;
-        }
-
-        /* --- 5. PROGRESS & STATUS --- */
-        .status-box {
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 1.25rem;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
-            padding: 1.5rem;
-            backdrop-filter: blur(10px);
-        }
-
-        .progress-text-big {
-            font-size: 3.5rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #2563eb, #06b6d4);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1;
-        }
-
-        .custom-progress-track {
-            height: 0.85rem;
-            background-color: #f1f5f9;
-            border-radius: 99px;
-            overflow: hidden;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .custom-progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #3b82f6, #06b6d4);
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 99px;
-        }
-
-        /* --- 6. TOMBOL SUBMIT GLOWING --- */
-        .btn-submit-container {
-            position: relative;
-            z-index: 10;
-        }
-
-        .btn-submit-main {
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #1e40af 100%);
-            color: white;
-            border: none;
-            border-radius: 1rem;
-            font-size: 1.25rem;
-            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.5), 0 8px 10px -6px rgba(37, 99, 235, 0.1);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-submit-main:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 20px 35px -5px rgba(37, 99, 235, 0.6);
-            filter: brightness(110%);
-        }
-
-        .btn-submit-main::after {
-            content: '';
-            position: absolute;
-            top: 0; left: -100%;
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: 0.5s;
-        }
-
-        .btn-submit-main:hover::after {
-            left: 100%;
-        }
+        .option-label { display: flex; align-items: center; padding: 12px 14px; border: 1.5px solid #e2e8f0; border-radius: 14px; cursor: pointer; transition: all .15s; font-size: 15px; color: #475569; font-weight: 600; background: #fff; }
+        .option-label:hover { border-color: #a5b4fc; background: #f8f9ff; }
+        .option-input:checked + .option-label { background: #eef2ff; border-color: #4f46e5; color: #3730a3; }
+        .option-label .text-lg { font-size: 15px !important; line-height: 1.5; }
+        .option-label .bg-blue-600 { background: #4f46e5 !important; }
+        .btn-reset-answer { font-size: 13px; color: #94a3b8; background: none; border: none; cursor: pointer; margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; font-weight: 600; }
+        .btn-reset-answer:hover { color: #ef4444; }
+        .status-box { background: #fff; border: 1px solid #e8ecf4; border-radius: 18px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.04); padding: 22px; }
+        .progress-text-big { font-size: 44px; font-weight: 800; color: #0f172a; line-height: 1; }
+        .custom-progress-track { height: 10px; background: #eef0f6; border-radius: 99px; overflow: hidden; }
+        .custom-progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); transition: width .4s; border-radius: 99px; }
+        .btn-submit-container { position: relative; z-index: 10; }
+        .btn-submit-main { background: #4f46e5; color: #fff; border: none; border-radius: 14px; font-size: 15px; box-shadow: 0 8px 20px rgba(79,70,229,.3); transition: background .15s, transform .1s; }
+        .btn-submit-main:hover { background: #4338ca; color: #fff; }
+        .btn-submit-main:active { transform: translateY(1px); }
+        .le-spinner { width: 36px; height: 36px; border-radius: 999px; border: 4px solid #e0e7ff; border-top-color: #4f46e5; animation: le-spin 1s linear infinite; margin: 0 auto 12px; }
+        @keyframes le-spin { to { transform: rotate(360deg); } }
     </style>
 @endsection
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 pb-24">
-
-        {{-- HEADER --}}
-        <div class="mb-12 text-center relative">
-            <div class="inline-block bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-xl px-5 py-2 rounded-full mb-5 text-sm font-bold tracking-wide">
-                <i class="bi bi-patch-check-fill text-cyan-400 me-2"></i> UJIAN SERTIFIKASI
-            </div>
-            <h2 class="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight drop-shadow-md">
-                Ujian Kompetensi
-            </h2>
-            <p class="text-slate-300 text-xl max-w-2xl mx-auto font-light">
-                Buktikan kemampuanmu. Jawab dengan teliti untuk mencapai nilai kelulusan <strong class="text-cyan-400 font-bold border-b-2 border-cyan-400">70</strong>.
+    {{-- HEADER --}}
+    <div class="le-hero mb-6">
+        <div class="relative z-10">
+            <span class="le-badge le-badge--glass"><i class="bi bi-patch-check-fill"></i> UJIAN SERTIFIKASI</span>
+            <h1 class="text-2xl md:text-3xl font-extrabold mt-3 mb-2">Ujian Kompetensi</h1>
+            <p class="text-white/80 m-0 max-w-2xl">
+                Buktikan kemampuanmu. Jawab dengan teliti untuk mencapai nilai kelulusan <strong class="text-white">70</strong>.
             </p>
         </div>
-
-        {{-- ALERT ERROR --}}
-        @if (session('error'))
-            <div class="max-w-4xl mx-auto p-4 mb-8 text-sm text-red-200 bg-red-900/50 border border-red-500/30 rounded-xl backdrop-blur-sm shadow-lg flex items-center gap-3" role="alert">
-                <i class="bi bi-exclamation-triangle-fill text-xl"></i>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
-        <form id="examForm">
-            <div class="flex flex-col lg:flex-row gap-8 items-start">
-
-                {{-- KOLOM KIRI: SOAL (Main Content) --}}
-                <div class="w-full lg:w-2/3 order-2 lg:order-1">
-
-                    {{-- INFO COURSE --}}
-                    <div id="course-info-box" class="bg-white/95 rounded-2xl p-6 mb-8 hidden shadow-xl border-l-4 border-indigo-500">
-                        <div class="flex items-center gap-4">
-                            <div class="p-3 bg-indigo-100 rounded-lg text-indigo-600">
-                                <i class="bi bi-journal-bookmark-fill text-2xl"></i>
-                            </div>
-                            <div>
-                                <h5 class="text-xl font-bold text-gray-800" id="course-title"></h5>
-                                <p class="text-gray-500 text-sm mt-1" id="course-sub"></p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- CONTAINER SOAL --}}
-                    <div class="space-y-8" id="daftar-soal-container">
-                        {{-- Loading State --}}
-                        <div class="text-center py-16 bg-white/10 backdrop-blur-md rounded-2xl border border-white/10">
-                            <div class="spinner-border text-cyan-400 w-10 h-10 mb-4" role="status"></div>
-                            <p class="text-slate-200 font-medium text-lg">Menyiapkan lembar ujian...</p>
-                        </div>
-                    </div>
-
-                    {{-- TOMBOL SUBMIT --}}
-                    <div class="pt-10 mt-6 hidden btn-submit-container" id="tombol-submit-container">
-                        <button type="button" onclick="submitExam()"
-                            class="w-full btn-submit-main py-5 flex items-center justify-center gap-3 font-bold tracking-wider">
-                            <i class="bi bi-rocket-takeoff-fill text-2xl"></i>
-                            <span>KIRIM JAWABAN SEKARANG</span>
-                        </button>
-                    </div>
-                </div>
-
-                {{-- KOLOM KANAN: PROGRESS (Sticky Sidebar) --}}
-                <div class="w-full lg:w-1/3 order-1 lg:order-2">
-                    <div class="sticky top-8 space-y-6">
-                        <div class="status-box">
-                            <div class="text-center mb-6">
-                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Progress Pengerjaan</p>
-                                <div class="flex items-baseline justify-center">
-                                    <span id="progress-text" class="progress-text-big">0%</span>
-                                </div>
-                            </div>
-
-                            <div class="custom-progress-track mb-6 w-full">
-                                <div class="custom-progress-fill" style="width: 0%"></div>
-                            </div>
-
-                            <div class="flex items-start gap-3 p-4 bg-blue-50 rounded-xl text-sm text-blue-700">
-                                <i class="bi bi-info-circle-fill text-lg shrink-0 mt-0.5"></i>
-                                <span id="status-message" class="font-medium">
-                                    Selesaikan seluruh soal untuk mengaktifkan tombol kirim.
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </form>
     </div>
+
+    {{-- ALERT ERROR --}}
+    @if (session('error'))
+        <div class="le-alert le-alert--danger mb-6" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>{{ session('error') }}</span>
+        </div>
+    @endif
+
+    <form id="examForm">
+        <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+            {{-- KOLOM KIRI: SOAL --}}
+            <div class="w-full lg:w-2/3 order-2 lg:order-1">
+
+                {{-- INFO COURSE --}}
+                <div id="course-info-box" class="le-card le-card__body mb-5 hidden">
+                    <div class="flex items-center gap-4">
+                        <span class="le-stat__icon le-tint-brand"><i class="bi bi-journal-bookmark-fill"></i></span>
+                        <div>
+                            <h5 class="text-lg font-extrabold m-0" id="course-title"></h5>
+                            <p class="text-slate-500 text-sm mt-1 mb-0" id="course-sub"></p>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- CONTAINER SOAL --}}
+                <div class="space-y-4" id="daftar-soal-container">
+                    <div class="le-card text-center py-14">
+                        <div class="le-spinner" role="status"></div>
+                        <p class="text-slate-500 font-semibold m-0">Menyiapkan lembar ujian...</p>
+                    </div>
+                </div>
+
+                {{-- TOMBOL SUBMIT --}}
+                <div class="pt-6 hidden btn-submit-container" id="tombol-submit-container">
+                    <button type="button" onclick="submitExam()"
+                        class="w-full btn-submit-main py-4 flex items-center justify-center gap-3 font-bold">
+                        <i class="bi bi-send-check-fill text-xl"></i>
+                        <span>Kirim Jawaban Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- KOLOM KANAN: PROGRESS --}}
+            <div class="w-full lg:w-1/3 order-1 lg:order-2">
+                <div class="lg:sticky lg:top-24 space-y-4">
+                    <div class="status-box">
+                        <div class="flex items-center justify-between lg:block lg:text-center mb-4">
+                            <p class="le-eyebrow m-0 lg:mb-3">Progress Pengerjaan</p>
+                            <span id="progress-text" class="progress-text-big">0%</span>
+                        </div>
+
+                        <div class="custom-progress-track mb-4 w-full">
+                            <div class="custom-progress-fill" style="width: 0%"></div>
+                        </div>
+
+                        <div class="le-alert le-alert--info">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <span id="status-message" class="font-medium">
+                                Selesaikan seluruh soal untuk mengaktifkan tombol kirim.
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
 
     <script>
         const apiBase = 'http://127.0.0.1:8000/api';
@@ -294,7 +131,7 @@
             return `
                 <input class="option-input" type="radio" name="q${idSoal}" id="opt-${idSoal}-${abjad}" value="${abjad}">
                 <label class="option-label" for="opt-${idSoal}-${abjad}">
-                    <span class="w-8 h-8 me-4 flex items-center justify-center text-sm font-bold rounded-full border border-gray-300 transition-all duration-300 group-hover:border-blue-400 bg-white">
+                    <span class="w-8 h-8 mr-3 flex-none flex items-center justify-center text-sm font-bold rounded-full border border-gray-300 transition-all duration-300 group-hover:border-blue-400 bg-white">
                         ${abjad}
                     </span>
                     <span class="text-gray-700 text-lg">${text}</span>
@@ -335,9 +172,9 @@
                     if (!abjadSpan) return;
 
                     if (input.checked) {
-                        abjadSpan.className = 'w-8 h-8 me-4 flex items-center justify-center text-sm font-bold rounded-full transition-all duration-300 bg-blue-600 text-white shadow-lg border-transparent scale-110';
+                        abjadSpan.className = 'w-8 h-8 mr-3 flex-none flex items-center justify-center text-sm font-bold rounded-full transition-all duration-300 bg-blue-600 text-white shadow-lg border-transparent scale-110';
                     } else {
-                        abjadSpan.className = 'w-8 h-8 me-4 flex items-center justify-center text-sm font-bold rounded-full border border-gray-300 transition-all duration-300 bg-white text-gray-500';
+                        abjadSpan.className = 'w-8 h-8 mr-3 flex-none flex items-center justify-center text-sm font-bold rounded-full border border-gray-300 transition-all duration-300 bg-white text-gray-500';
                     }
                 });
             }
@@ -390,7 +227,7 @@
                 if (data.course) {
                     courseBox.classList.remove('hidden');
                     courseTitle.textContent = `${data.course.bahasa?.nama_bahasa || '-'} — ${data.course.paket?.nama_paket || '-'}`;
-                    courseSub.innerHTML = `<span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs font-bold me-2">KKM: ${data.kkm || 70}</span> Total: ${totalSoal} Soal`;
+                    courseSub.innerHTML = `<span class="le-badge le-badge--brand mr-2">KKM: ${data.kkm || 70}</span> Total: ${totalSoal} Soal`;
                 }
 
                 // Cek already taken
@@ -400,7 +237,7 @@
                 }
 
                 if (!totalSoal) {
-                    container.innerHTML = `<div class="p-6 bg-yellow-50 text-yellow-700 rounded-xl">Belum ada soal tersedia.</div>`;
+                    container.innerHTML = `<div class="le-alert le-alert--warning"><i class="bi bi-hourglass-split"></i><div>Belum ada soal tersedia.</div></div>`;
                     return;
                 }
 
@@ -412,7 +249,7 @@
                         <div class="quiz-card" id="card-${soal.id_soal}">
                             <div class="flex justify-between items-start mb-4">
                                 <h5 class="question-text flex-1">
-                                    <span class="text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg me-2 border border-blue-100 text-base">#${nomor}</span>
+                                    <span class="text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg mr-2 text-sm">#${nomor}</span>
                                     ${soal.pertanyaan}
                                 </h5>
                             </div>
@@ -438,7 +275,7 @@
 
             } catch (err) {
                 console.error(err);
-                container.innerHTML = `<div class="p-4 bg-red-500 text-white rounded">Koneksi Error: ${err.message}</div>`;
+                container.innerHTML = `<div class="le-alert le-alert--danger"><i class="bi bi-wifi-off"></i><div>Koneksi Error: ${err.message}</div></div>`;
             }
         }
 
@@ -447,7 +284,7 @@
             const colorClass = isLulus ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200';
 
             container.innerHTML = `
-                <div class="bg-white rounded-2xl p-10 text-center shadow-2xl border border-gray-100">
+                <div class="le-card p-8 md:p-10 text-center">
                     <div class="w-24 h-24 mx-auto ${isLulus ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'} rounded-full flex items-center justify-center mb-6">
                         <i class="bi bi-${isLulus ? 'trophy-fill' : 'emoji-frown-fill'} text-4xl"></i>
                     </div>

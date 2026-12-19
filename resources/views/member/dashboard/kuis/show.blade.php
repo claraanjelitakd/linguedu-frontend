@@ -1,78 +1,80 @@
 @extends('member.dashboard.main')
 
 @section('title', 'Kuis Pembelajaran')
+@section('page_title', 'Kuis')
 
 @section('style')
-    @vite('resources/css/kuis.css')
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        /* Tombol Submit Keren */
-        .btn-submit-main {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            color: white;
-            border: none;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-            transition: all 0.3s ease;
-        }
-        .btn-submit-main:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.6);
-        }
+        .quiz-card { background: #fff; border: 1px solid #e8ecf4; border-radius: 18px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: border-color .2s, box-shadow .2s; }
+        .quiz-card.active { border-color: #c7d2fe; box-shadow: 0 0 0 4px rgba(99,102,241,.08); }
+        .question-text { font-size: 16px; font-weight: 800; color: #0f172a; margin: 0 0 14px; line-height: 1.5; }
+        .options-group { display: grid; gap: 10px; }
+        @media (min-width: 640px) { .options-group { grid-template-columns: 1fr 1fr; } }
+        .option-input { position: absolute; opacity: 0; pointer-events: none; }
+        .option-label { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1.5px solid #e2e8f0; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 14px; color: #334155; background: #fff; transition: all .15s; }
+        .option-label::before { content: ''; width: 18px; height: 18px; border-radius: 999px; border: 2px solid #cbd5e1; flex: none; transition: all .15s; }
+        .option-label:hover { border-color: #a5b4fc; background: #f8f9ff; }
+        .option-input:checked + .option-label { border-color: #4f46e5; background: #eef2ff; color: #3730a3; }
+        .option-input:checked + .option-label::before { border-color: #4f46e5; background: #4f46e5; box-shadow: inset 0 0 0 3px #fff; }
+        .option-input:focus-visible + .option-label { outline: 3px solid rgba(99,102,241,.35); outline-offset: 2px; }
+        .progress-text-big { font-size: 40px; font-weight: 800; color: #0f172a; line-height: 1; }
+        .custom-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #8b5cf6); transition: width .3s; }
+        .le-spinner { width: 36px; height: 36px; border-radius: 999px; border: 4px solid #e0e7ff; border-top-color: #4f46e5; animation: le-spin 1s linear infinite; margin: 0 auto; }
+        @keyframes le-spin { to { transform: rotate(360deg); } }
     </style>
 @endsection
 
 @section('content')
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+    @include('member.dashboard.partials.lesson-steps', ['active' => 3, 'slug' => $slug])
 
-        {{-- HEADER --}}
-        <div class="mb-8">
-            <div class="inline-block bg-white text-indigo-600 shadow-sm px-4 py-2 rounded-full mb-4 text-sm font-bold border border-indigo-100">
-                <i class="bi bi-patch-check-fill me-1"></i> Mode Ujian
-            </div>
-            <h2 class="text-3xl font-extrabold text-gray-900 mb-2" id="judul-kuis">Sedang memuat soal...</h2>
-            <p class="text-gray-500 text-lg">Jawab pertanyaan berikut untuk menguji pemahamanmu.</p>
+    {{-- HEADER --}}
+    <div class="le-page-head">
+        <div>
+            <span class="le-badge le-badge--brand"><i class="bi bi-patch-check-fill"></i> Mode Ujian</span>
+            <h1 class="mt-3" id="judul-kuis">Sedang memuat soal...</h1>
+            <p>Jawab pertanyaan berikut untuk menguji pemahamanmu. Nilai lulus minimal 60.</p>
         </div>
+    </div>
 
-        <form id="quizForm">
-            <div class="flex flex-col lg:flex-row gap-8">
+    <form id="quizForm">
+        <div class="grid gap-6 lg:grid-cols-3">
 
-                {{-- KOLOM KIRI --}}
-                <div class="w-full lg:w-2/3 order-2 lg:order-1">
-                    <div class="space-y-8" id="daftar-soal-container">
-                        <div class="text-center py-10">
-                            <div class="spinner-border text-indigo-600" role="status"></div>
-                            <p class="mt-2 text-gray-400">Menghubungi server...</p>
-                        </div>
-                    </div>
-
-                    {{-- TOMBOL SUBMIT --}}
-                    <div class="pt-8 border-t border-gray-100 hidden" id="tombol-submit-container">
-                        <button type="button" onclick="submitQuiz()" class="w-full btn-submit-main font-bold py-4 rounded-xl flex items-center justify-center gap-2 text-lg">
-                            <i class="bi bi-send-check-fill text-2xl"></i>
-                            <span>Kirim Jawaban Final</span>
-                        </button>
+            {{-- SOAL --}}
+            <div class="lg:col-span-2 order-2 lg:order-1">
+                <div class="space-y-4" id="daftar-soal-container">
+                    <div class="le-card text-center py-12">
+                        <div class="le-spinner" role="status"></div>
+                        <p class="mt-3 mb-0 text-slate-400">Menghubungi server...</p>
                     </div>
                 </div>
 
-                {{-- KOLOM KANAN --}}
-                <div class="w-full lg:w-1/3 order-1 lg:order-2">
-                    <div class="sticky top-8 space-y-4">
-                        <div class="floating-card p-6 bg-white">
-                            <div class="text-center mb-4">
-                                <small class="uppercase tracking-widest text-gray-400 font-bold text-xs">Status</small>
-                                <div class="mt-2 flex items-baseline justify-center">
-                                    <span id="progress-text" class="progress-text-big">0%</span>
-                                </div>
-                            </div>
-                            <div class="custom-progress-track mb-6 w-full bg-gray-100 rounded-full h-4">
-                                <div class="custom-progress-fill" style="width: 0%"></div>
-                            </div>
+                {{-- TOMBOL SUBMIT --}}
+                <div class="pt-6 hidden" id="tombol-submit-container">
+                    <button type="button" onclick="submitQuiz()" class="le-btn le-btn--primary le-btn--lg le-btn--block">
+                        <i class="bi bi-send-check-fill"></i>
+                        <span>Kirim Jawaban Final</span>
+                    </button>
+                </div>
+            </div>
+
+            {{-- STATUS --}}
+            <div class="order-1 lg:order-2">
+                <div class="lg:sticky lg:top-24 le-card le-card__body">
+                    <div class="flex items-center justify-between lg:block lg:text-center">
+                        <div>
+                            <p class="le-eyebrow m-0">Status Pengerjaan</p>
+                            <p class="text-sm text-slate-500 mt-1 mb-0 hidden lg:block">Soal yang sudah dijawab</p>
                         </div>
+                        <span id="progress-text" class="progress-text-big lg:block lg:my-4">0%</span>
+                    </div>
+                    <div class="custom-progress-track w-full bg-slate-100 rounded-full h-3 mt-3 lg:mt-0 overflow-hidden">
+                        <div class="custom-progress-fill" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+    </form>
 
     <script>
         let totalSoal = 0;
@@ -102,7 +104,7 @@
                     totalSoal = listSoal.length;
 
                     if (totalSoal === 0) {
-                        container.innerHTML = `<div class="p-4 bg-yellow-100">Soal kosong.</div>`;
+                        container.innerHTML = `<div class="le-alert le-alert--warning"><i class="bi bi-exclamation-triangle-fill"></i><div>Soal kosong.</div></div>`;
                         return;
                     }
 
@@ -126,7 +128,7 @@
                     attachInputListeners();
                 })
                 .catch(err => {
-                    document.getElementById('daftar-soal-container').innerHTML = `<div class="text-red-500">${err.message}</div>`;
+                    document.getElementById('daftar-soal-container').innerHTML = `<div class="le-alert le-alert--danger"><i class="bi bi-exclamation-circle-fill"></i><div>${err.message}</div></div>`;
                 });
         });
 
