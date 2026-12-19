@@ -152,9 +152,8 @@ Route::prefix('member')->middleware('auth')->group(function () {
             ->value('last_unlocked_level') ?? 1;
 
         // 2. Ambil semua materi user dari API backend
-        $response = Http::get('http://127.0.0.1:8000/api/member/materi-list', [
-            'id_member' => $userId,
-        ]);
+        $response = Http::withToken(session('api_token'))
+            ->get('http://127.0.0.1:8000/api/member/materi-list');
         $semuaMateri = collect($response->json('data') ?? []);
 
         // ==== LEVEL 1 ====

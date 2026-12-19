@@ -122,7 +122,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
-        const currentUserId = {{ Auth::id() ?? 'null' }};
+        const apiAuth = 'Bearer ' + @json(session('api_token'));
 
         function unlockLevel(currentLevel) {
             Swal.fire({
@@ -146,10 +146,10 @@
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'Accept': 'application/json'
+                                'Accept': 'application/json',
+                                'Authorization': apiAuth
                             },
                             body: JSON.stringify({
-                                id_member: currentUserId,
                                 current_level: currentLevel
                             })
                         })

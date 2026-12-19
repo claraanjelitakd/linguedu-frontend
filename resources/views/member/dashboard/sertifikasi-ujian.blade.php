@@ -115,7 +115,7 @@
 
     <script>
         const apiBase = 'http://127.0.0.1:8000/api';
-        const currentMemberId = {{ (int) auth()->id() }};
+        const apiAuth = 'Bearer ' + @json(session('api_token'));
 
         let totalSoal = 0;
         let currentTes = null;
@@ -206,7 +206,9 @@
             document.querySelector('.custom-progress-fill').style.width = '0%';
 
             try {
-                const res = await fetch(`${apiBase}/sertifikasi/soal?id_member=${currentMemberId}`);
+                const res = await fetch(`${apiBase}/sertifikasi/soal`, {
+                    headers: { 'Accept': 'application/json', 'Authorization': apiAuth }
+                });
                 const json = await res.json();
 
                 if (!res.ok) {
@@ -370,9 +372,9 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
+                    'Authorization': apiAuth,
                 },
                 body: JSON.stringify({
-                    id_member: currentMemberId,
                     answers: answers
                 })
             })
