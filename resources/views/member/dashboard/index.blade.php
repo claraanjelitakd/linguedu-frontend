@@ -1,9 +1,8 @@
 @extends('member.dashboard.main')
 @section('title', 'Dashboard - LinguEdu')
+@section('page_title', 'Dashboard')
 
 @section('content')
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-
     @php
         // fallback kalau route belum kirim variabel
         $user = $user ?? Auth::user();
@@ -12,352 +11,161 @@
         $languageName = $languageName ?? null;
         $progress = $progress ?? 0;
         $levelLabel = $levelLabel ?? 'Level 1: Beginner';
+        $firstName = explode(' ', trim($user->name))[0];
     @endphp
 
-    <style>
-        /* --- 1. GLOBAL ATMOSPHERE (Aurora Background) --- */
-        body {
-            background-color: #f3f4f6;
-            background-image:
-                radial-gradient(at 0% 0%, hsla(253, 16%, 90%, 1) 0, transparent 50%),
-                radial-gradient(at 50% 0%, hsla(225, 39%, 90%, 1) 0, transparent 50%),
-                radial-gradient(at 100% 0%, hsla(339, 49%, 90%, 1) 0, transparent 50%);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+    <div class="grid gap-5 lg:grid-cols-3">
 
-        /* --- 2. SIDEBAR FIX --- */
-        .modern-sidebar {
-            width: 280px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(255, 255, 255, 0.5);
-            display: flex;
-            flex-direction: column;
-            padding: 2rem;
-            z-index: 50;
-            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.02);
-        }
+        {{-- HERO / WELCOME --}}
+        <section class="le-hero lg:col-span-2">
+            <div class="relative z-10">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-sm text-white/80 m-0">Selamat datang kembali,</p>
+                        <h2 class="text-2xl md:text-3xl font-extrabold mt-1 mb-0">Halo, {{ $user->name }}! 👋</h2>
+                        <p class="text-white/80 mt-2 mb-0 text-sm md:text-base">Siap melanjutkan petualangan belajarmu hari ini?</p>
+                    </div>
+                    <span class="le-badge le-badge--glass">
+                        <i class="bi bi-star-fill text-amber-300"></i> {{ ucfirst($user->role ?? 'member') }}
+                    </span>
+                </div>
 
-        /* --- 3. MAIN CONTENT (Grid 2x2) --- */
-        .main-content {
-            margin-left: 280px;
-            padding: 2rem;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-        }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            grid-template-rows: auto auto;
-            gap: 1.5rem;
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        /* --- 4. CARD STYLES --- */
-        .modern-card {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 2rem;
-            border: 1px solid rgba(11, 10, 10, 0.8);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01),
-                0 2px 4px -1px rgba(0, 0, 0, 0.01);
-        }
-
-        .modern-card:hover {
-            transform: translateY(-5px) scale(1.01);
-            background: rgba(57, 109, 213, 0.95);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05),
-                0 10px 10px -5px rgba(0, 0, 0, 0.01);
-            border-color: #blue-300;
-        }
-
-        /* WELCOME CARD (Spesial) */
-        .card-welcome {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-            color: white;
-            border: none;
-        }
-
-        .card-welcome::before {
-            content: '';
-            position: absolute;
-            top: -50px;
-            right: -50px;
-            width: 200px;
-            height: 200px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-        }
-
-        .card-welcome::after {
-            content: '';
-            position: absolute;
-            bottom: -30px;
-            left: -30px;
-            width: 120px;
-            height: 120px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-        }
-
-        /* Icons */
-        .icon-box {
-            width: 56px;
-            height: 56px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            transition: transform 0.3s ease;
-        }
-
-        .modern-card:hover .icon-box {
-            transform: rotate(10deg) scale(1.1);
-        }
-
-        .btn-card-action {
-            margin-top: 1.5rem;
-            padding: 12px;
-            border-radius: 12px;
-            text-align: center;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .theme-blue .icon-box {
-            background: #eff6ff;
-            color: #3b82f6;
-        }
-
-        .theme-blue .btn-card-action {
-            background: #eff6ff;
-            color: #3b82f6;
-        }
-
-        .theme-blue:hover .btn-card-action {
-            background: #3b82f6;
-            color: rgb(240, 236, 236);
-        }
-
-        .theme-green .icon-box {
-            background: #f0fdf4;
-            color: #22c55e;
-        }
-
-        .theme-green .btn-card-action {
-            background: #f0fdf4;
-            color: #22c55e;
-        }
-
-        .theme-green:hover .btn-card-action {
-            background: #22c55e;
-            color: white;
-        }
-
-        .theme-orange .icon-box {
-            background: #fff7ed;
-            color: #f97316;
-        }
-
-        .theme-orange .btn-card-action {
-            background: #fff7ed;
-            color: #f97316;
-        }
-
-        .theme-orange:hover .btn-card-action {
-            background: #f97316;
-            color: white;
-        }
-
-        .nav-link-modern {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 16px;
-            color: #64748b;
-            border-radius: 12px;
-            transition: all 0.2s;
-            text-decoration: none;
-            font-weight: 500;
-            margin-bottom: 4px;
-        }
-
-        .nav-link-modern:hover {
-            background: #1e293b;
-            color: #6366f1;
-            transform: translateX(4px);
-        }
-
-        .nav-link-modern.active {
-            background: #e0e7ff;
-            color: #4f46e5;
-        }
-
-        .logout-box {
-            margin-top: auto;
-            padding-top: 1rem;
-            border-top: 1px solid #f1f5f9;
-        }
-
-        @media (max-width: 992px) {
-            .modern-sidebar {
-                display: none;
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 1rem;
-            }
-
-            .dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <aside class="modern-sidebar">
-        <div class="d-flex align-items-center gap-3 mb-5 px-2">
-            <div
-                style="width: 40px; height: 40px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4);">
-                <i class="bi bi-mortarboard-fill"></i>
-            </div>
-            <div>
-                <h4 class="m-0 fw-bold" style="color: #1e293b; font-size: 1.2rem;">LinguEdu</h4>
-                <small style="color: #94a3b8; font-size: 0.75rem; letter-spacing: 0.5px;">LEARNING PLATFORM</small>
-            </div>
-        </div>
-
-        <nav class="d-flex flex-column">
-            <a href="{{ route('dashboard.index') }}" class="nav-link-modern active">
-                <i class="bi bi-grid-fill"></i> Dashboard
-            </a>
-            <a href="{{ route('dashboard.materi') }}" class="nav-link-modern">
-                <i class="bi bi-book-half"></i> Materi Belajar
-            </a>
-            <a href="{{ route('dashboard.laporan') }}" class="nav-link-modern">
-                <i class="bi bi-bar-chart-line-fill"></i> Laporan Progress
-            </a>
-            <a href="{{ route('dashboard.sertifikasi') }}" class="nav-link-modern">
-                <i class="bi bi-patch-check-fill"></i> Ujian Sertifikasi
-            </a>
-            <a href="{{ route('dashboard.profile') }}" class="nav-link-modern">
-                <i class="bi bi-person-circle"></i> Profil Saya
-            </a>
-        </nav>
-
-        <div class="logout-box">
-            <a href="{{ route('logout.simulasi') }}" class="nav-link-modern text-danger" style="color: #ef4444;">
-                <i class="bi bi-box-arrow-right"></i> Keluar
-            </a>
-        </div>
-    </aside>
-
-    <div class="main-content">
-        <div class="dashboard-grid">
-
-            {{-- CARD WELCOME – tampilan sama, isi dinamis --}}
-            <div class="modern-card card-welcome">
-                <div style="position: relative; z-index: 1;">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <h2 class="fw-bold mb-2">Halo, {{ $user->name }}! 👋</h2>
-                            <p class="opacity-90 mb-4">Siap melanjutkan petualangan belajarmu hari ini?</p>
-
-                            {{-- Info kursus aktif (kalau ada) --}}
-                            @if ($courseName)
-                                <p class="small mb-1 opacity-75">Kursus Aktif</p>
-                                <div class="mb-2">
-                                    <div class="fw-semibold">
-                                        {{ $courseName }}
-                                    </div>
-                                    <small class="opacity-80">
-                                        Bahasa: {{ $languageName }} • Paket: {{ $packageName }}
-                                    </small>
-                                </div>
-                            @endif
+                <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+                        <p class="text-xs uppercase tracking-wider text-white/70 m-0">Kursus Aktif</p>
+                        @if ($courseName)
+                            <p class="font-bold text-lg mt-1 mb-0">{{ $courseName }}</p>
+                            <p class="text-xs text-white/75 mt-1 mb-0">Bahasa: {{ $languageName }} • Paket: {{ $packageName }}</p>
+                        @else
+                            <p class="font-bold text-lg mt-1 mb-0">Belum ada kursus</p>
+                            <p class="text-xs text-white/75 mt-1 mb-0">Kursusmu akan muncul setelah pendaftaran diverifikasi.</p>
+                        @endif
+                    </div>
+                    <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs uppercase tracking-wider text-white/70 m-0">Progres Kursus</p>
+                            <span class="font-extrabold">{{ $progress }}%</span>
                         </div>
-                        <div
-                            style="background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.85rem;">
-                            <i class="bi bi-star-fill text-warning me-1"></i>
-                            {{ ucfirst($user->role ?? 'member') }}
-                        </div>
+                        <div class="le-progress le-progress--light mt-3"><span style="width: {{ $progress }}%"></span></div>
+                        <p class="text-xs text-white/75 mt-3 mb-0">
+                            <i class="bi bi-lightning-charge-fill text-amber-300"></i> Status level: <strong class="text-white">{{ $levelLabel }}</strong>
+                        </p>
                     </div>
+                </div>
 
-                    <div style="margin-top: 2rem;">
-                        <p class="small mb-1 opacity-75">Status Level</p>
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-lightning-charge-fill text-warning"></i>
-                            <span class="fw-bold fs-5">{{ $levelLabel }}</span>
-                        </div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <a href="{{ route('dashboard.materi') }}" class="le-btn le-btn--white">
+                        <i class="bi bi-play-circle-fill"></i> Lanjutkan Belajar
+                    </a>
+                    <a href="{{ route('dashboard.laporan') }}" class="le-btn" style="background: rgba(255,255,255,.14); color: #fff;">
+                        Lihat Progress <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {{-- PROGRESS RING --}}
+        <section class="le-card le-card__body flex flex-col items-center justify-center text-center">
+            <p class="le-eyebrow m-0">Progres Belajar</p>
+            @php
+                $r = 52;
+                $circ = 2 * M_PI * $r;
+                $offset = $circ * (1 - max(0, min(100, $progress)) / 100);
+            @endphp
+            <div class="relative my-4" style="width: 140px; height: 140px;">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                    <circle cx="60" cy="60" r="{{ $r }}" fill="none" stroke="#eef0f6" stroke-width="12" />
+                    <circle cx="60" cy="60" r="{{ $r }}" fill="none" stroke="url(#ringGrad)" stroke-width="12"
+                        stroke-linecap="round" stroke-dasharray="{{ $circ }}" stroke-dashoffset="{{ $offset }}" />
+                    <defs>
+                        <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#6366f1" />
+                            <stop offset="100%" stop-color="#8b5cf6" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="absolute inset-0 grid place-items-center">
+                    <div>
+                        <p class="text-3xl font-extrabold text-slate-900 m-0">{{ $progress }}%</p>
+                        <p class="text-xs text-slate-500 m-0">selesai</p>
                     </div>
                 </div>
             </div>
-
-            {{-- CARD-CARD LAIN --}}
-            <div class="modern-card theme-blue">
-                <div>
-                    <div class="icon-box">
-                        <i class="bi bi-journal-richtext"></i>
-                    </div>
-                    <h4 class="fw-bold text-dark">Materi Belajar</h4>
-                    <p class="text-secondary small">Akses modul interaktif & video pembelajaran.</p>
-                </div>
-                <a href="{{ route('dashboard.materi') }}" class="btn-card-action">
-                    Mulai Belajar <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-
-            <div class="modern-card theme-green">
-                <div>
-                    <div class="icon-box">
-                        <i class="bi bi-graph-up-arrow"></i>
-                    </div>
-                    <h4 class="fw-bold text-dark">Laporan Progress</h4>
-                    <p class="text-secondary small">Pantau statistik & perkembangan hasil kuis.</p>
-                </div>
-                <a href="{{ route('dashboard.laporan') }}" class="btn-card-action">
-                    Lihat Statistik <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-
-            <div class="modern-card theme-orange">
-                <div>
-                    <div class="icon-box">
-                        <i class="bi bi-trophy-fill"></i>
-                    </div>
-                    <h4 class="fw-bold text-dark">Ujian Sertifikasi</h4>
-                    <p class="text-secondary small">Tantang dirimu dan raih sertifikat resmi.</p>
-                </div>
-                <a href="{{ route('dashboard.sertifikasi') }}" class="btn-card-action">
-                    Ambil Ujian <i class="bi bi-arrow-right"></i>
-                </a>
-            </div>
-
-        </div>
+            <p class="text-sm text-slate-500 m-0">
+                {{ $progress >= 100 ? 'Luar biasa! Semua materi sudah selesai.' : 'Selesaikan materi & kuis untuk menaikkan progresmu.' }}
+            </p>
+        </section>
     </div>
+
+    {{-- QUICK ACTIONS --}}
+    <section class="mt-6">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-extrabold m-0">Akses Cepat</h3>
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+            <a href="{{ route('dashboard.materi') }}" class="le-tile">
+                <span class="le-stat__icon le-tint-brand"><i class="bi bi-journal-richtext"></i></span> Materi
+            </a>
+            <a href="{{ route('dashboard.laporan') }}" class="le-tile">
+                <span class="le-stat__icon le-tint-green"><i class="bi bi-graph-up-arrow"></i></span> Progress
+            </a>
+            <a href="{{ route('dashboard.sertifikasi') }}" class="le-tile">
+                <span class="le-stat__icon le-tint-amber"><i class="bi bi-trophy-fill"></i></span> Ujian
+            </a>
+            <a href="{{ route('dashboard.sertifikasi.sertifikat') }}" class="le-tile">
+                <span class="le-stat__icon le-tint-violet"><i class="bi bi-award-fill"></i></span> Sertifikat
+            </a>
+        </div>
+    </section>
+
+    {{-- FEATURE CARDS --}}
+    <section class="mt-6 hidden md:grid gap-5 md:grid-cols-3">
+        <div class="le-card le-card--hover le-card__body flex flex-col">
+            <span class="le-stat__icon le-tint-brand"><i class="bi bi-journal-richtext"></i></span>
+            <h4 class="text-lg font-extrabold mt-4 mb-1">Materi Belajar</h4>
+            <p class="text-sm text-slate-500 m-0 flex-1">Akses modul interaktif & video pembelajaran.</p>
+            <a href="{{ route('dashboard.materi') }}" class="le-btn le-btn--soft mt-5">
+                Mulai Belajar <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="le-card le-card--hover le-card__body flex flex-col">
+            <span class="le-stat__icon le-tint-green"><i class="bi bi-graph-up-arrow"></i></span>
+            <h4 class="text-lg font-extrabold mt-4 mb-1">Laporan Progress</h4>
+            <p class="text-sm text-slate-500 m-0 flex-1">Pantau statistik & perkembangan hasil kuis.</p>
+            <a href="{{ route('dashboard.laporan') }}" class="le-btn mt-5" style="background:#dcfce7;color:#15803d;">
+                Lihat Statistik <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="le-card le-card--hover le-card__body flex flex-col">
+            <span class="le-stat__icon le-tint-amber"><i class="bi bi-trophy-fill"></i></span>
+            <h4 class="text-lg font-extrabold mt-4 mb-1">Ujian Sertifikasi</h4>
+            <p class="text-sm text-slate-500 m-0 flex-1">Tantang dirimu dan raih sertifikat resmi.</p>
+            <a href="{{ route('dashboard.sertifikasi') }}" class="le-btn le-btn--warning-soft mt-5">
+                Ambil Ujian <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    {{-- LEARNING PATH --}}
+    <section class="le-card le-card__body mt-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-base font-extrabold m-0">Jalur Belajarmu</h3>
+                <p class="text-sm text-slate-500 m-0">Selesaikan tiap level untuk membuka ujian sertifikasi.</p>
+            </div>
+        </div>
+        <ol class="grid gap-3 sm:grid-cols-4 list-none p-0 m-0">
+            @foreach ([['Level 1', 'Beginner', 'bi-1-circle-fill'], ['Level 2', 'Elementary', 'bi-2-circle-fill'], ['Level 3', 'Intermediate', 'bi-3-circle-fill'], ['Sertifikasi', 'Ujian akhir', 'bi-patch-check-fill']] as $i => $step)
+                <li class="flex items-center gap-3 rounded-xl border border-slate-200/80 p-3 bg-slate-50/60">
+                    <i class="bi {{ $step[2] }} text-2xl text-brand-500"></i>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800 m-0">{{ $step[0] }}</p>
+                        <p class="text-xs text-slate-500 m-0">{{ $step[1] }}</p>
+                    </div>
+                </li>
+            @endforeach
+        </ol>
+    </section>
 @endsection

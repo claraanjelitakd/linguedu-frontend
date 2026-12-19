@@ -2,27 +2,27 @@
 @section('title', 'Manajemen Paket')
 
 @section('content')
-    <div class="p-6">
+    <div class="le-admin-page">
 
         {{-- HEADER --}}
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-gray-800">Manajemen Paket Belajar</h1>
+        <div class="le-page-head">
+            <h1>Manajemen Paket Belajar</h1>
 
             <button onclick="openAddModal()"
-                class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 shadow">
-                + Tambah Paket
+                class="le-btn le-btn--primary">
+                <i class="bi bi-plus-lg"></i> Tambah Paket
             </button>
         </div>
 
         {{-- TABEL DATA --}}
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <table class="w-full border-collapse">
-                <thead class="bg-gray-100">
+        <div class="le-card le-table-wrap">
+            <table class="le-table">
+                <thead>
                     <tr>
-                        <th class="p-4 text-left w-1/5">Nama Paket</th>
-                        <th class="p-4 text-left w-2/5">Fitur / Desc</th>
-                        <th class="p-4 text-center w-1/5">Harga</th>
-                        <th class="p-4 text-center w-1/5">Aksi</th>
+                        <th class="text-left w-1/5">Nama Paket</th>
+                        <th class="text-left w-2/5">Fitur / Desc</th>
+                        <th class="text-center w-1/5">Harga</th>
+                        <th class="text-center w-1/5">Aksi</th>
                     </tr>
                 </thead>
 
@@ -35,89 +35,89 @@
 
     {{-- ===================== MODAL TAMBAH ===================== --}}
     <div id="addModal"
-        class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+        class="le-modal-backdrop hidden">
 
-        <div class="bg-white w-11/12 md:w-1/2 rounded-xl p-6 shadow-lg">
-            <h2 class="text-2xl font-semibold mb-4">Tambah Paket</h2>
+        <div class="le-modal">
+            <h2 class="text-xl font-extrabold mb-5">Tambah Paket</h2>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Nama Paket</label>
-                <input id="addNama" type="text" class="w-full border p-2 rounded-lg mt-1" placeholder="Contoh: Basic">
+                <label class="le-label">Nama Paket</label>
+                <input id="addNama" type="text" class="le-input mt-1" placeholder="Contoh: Basic">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Harga (Rp)</label>
-                <input id="addHarga" type="number" class="w-full border p-2 rounded-lg mt-1" min="0">
+                <label class="le-label">Harga (Rp)</label>
+                <input id="addHarga" type="number" class="le-input mt-1" min="0">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Fitur Paket (1 baris = 1 poin)</label>
-                <textarea id="addFitur" class="w-full border p-2 rounded-lg mt-1" rows="4"
+                <label class="le-label">Fitur Paket (1 baris = 1 poin)</label>
+                <textarea id="addFitur" class="le-input mt-1" rows="4"
                     placeholder="Akses 1 bulan&#10;Materi dasar&#10;Grup diskusi"></textarea>
             </div>
 
-            <div class="flex justify-end mt-6">
+            <div class="flex justify-end gap-2 mt-6">
                 <button onclick="closeAddModal()"
-                    class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">Batal</button>
+                    class="le-btn le-btn--ghost">Batal</button>
 
                 <button onclick="saveAdd()"
-                    class="px-4 py-2 bg-blue-600 text-white rounded text-sm font-semibold">Simpan</button>
+                    class="le-btn le-btn--primary">Simpan</button>
             </div>
         </div>
     </div>
 
     {{-- ===================== MODAL EDIT ===================== --}}
     <div id="editModal"
-        class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+        class="le-modal-backdrop hidden">
 
-        <div class="bg-white w-11/12 md:w-1/2 rounded-xl p-6 shadow-lg">
+        <div class="le-modal">
 
-            <h2 class="text-2xl font-semibold mb-4">Edit Paket</h2>
+            <h2 class="text-xl font-extrabold mb-5">Edit Paket</h2>
 
             <input type="hidden" id="editIndex">
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Nama Paket</label>
-                <input id="editNama" type="text" class="w-full border p-2 rounded-lg mt-1">
+                <label class="le-label">Nama Paket</label>
+                <input id="editNama" type="text" class="le-input mt-1">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Harga (Rp)</label>
-                <input id="editHarga" type="number" class="w-full border p-2 rounded-lg mt-1" min="0">
+                <label class="le-label">Harga (Rp)</label>
+                <input id="editHarga" type="number" class="le-input mt-1" min="0">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm">Fitur Paket (1 baris = 1 poin)</label>
-                <textarea id="editFitur" class="w-full border p-2 rounded-lg mt-1" rows="4"></textarea>
+                <label class="le-label">Fitur Paket (1 baris = 1 poin)</label>
+                <textarea id="editFitur" class="le-input mt-1" rows="4"></textarea>
             </div>
 
-            <div class="flex justify-end mt-6">
+            <div class="flex justify-end gap-2 mt-6">
                 <button onclick="closeEditModal()"
-                    class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">Batal</button>
+                    class="le-btn le-btn--ghost">Batal</button>
 
                 <button onclick="saveEdit()"
-                    class="px-4 py-2 bg-yellow-500 text-white rounded text-sm font-semibold">Update</button>
+                    class="le-btn le-btn--primary">Update</button>
             </div>
         </div>
     </div>
 
     {{-- ===================== MODAL DELETE ===================== --}}
     <div id="deleteModal"
-        class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+        class="le-modal-backdrop hidden">
 
-        <div class="bg-white w-96 rounded-xl p-6 shadow-lg text-center">
+        <div class="le-modal text-center" style="max-width:420px">
 
-            <h2 class="text-xl font-semibold mb-2">Hapus Paket Ini?</h2>
-            <p class="text-sm text-gray-600 mb-4">Data tidak bisa dikembalikan setelah dihapus.</p>
+            <h2 class="text-lg font-extrabold mt-1 mb-2">Hapus Paket Ini?</h2>
+            <p class="text-sm text-slate-600 mb-4">Data tidak bisa dikembalikan setelah dihapus.</p>
 
             <input type="hidden" id="deleteIndex">
 
             <div class="flex justify-center mt-2">
                 <button onclick="closeDeleteModal()"
-                    class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">Batal</button>
+                    class="le-btn le-btn--ghost">Batal</button>
 
                 <button onclick="confirmDelete()"
-                    class="px-4 py-2 bg-red-600 text-white rounded text-sm font-semibold">Hapus</button>
+                    class="le-btn le-btn--danger">Hapus</button>
             </div>
         </div>
     </div>
@@ -157,7 +157,7 @@
             if (!pakets.length) {
                 list.innerHTML = `
                     <tr>
-                        <td colspan="4" class="p-6 text-center text-gray-400 text-sm">
+                        <td colspan="4" class="p-6 text-center text-slate-400 text-sm">
                             Belum ada data paket.
                         </td>
                     </tr>`;
@@ -168,15 +168,15 @@
                 const fitur = (p.desc || '').split('\n').filter(f => f.trim() !== '');
 
                 list.innerHTML += `
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="p-4 font-semibold text-gray-800">${p.nama_paket}</td>
+                    <tr >
+                        <td class="p-4 font-semibold text-slate-800">${p.nama_paket}</td>
 
                         <td class="p-4 align-top">
                             ${fitur.length
-                                ? `<ul class="list-disc ml-4 text-gray-600 text-sm">
+                                ? `<ul class="list-disc ml-4 text-slate-600 text-sm">
                                         ${fitur.map(f => `<li>${f}</li>`).join('')}
                                    </ul>`
-                                : '<span class="text-xs text-gray-400">Tidak ada Desc</span>'}
+                                : '<span class="text-xs text-slate-400">Tidak ada Desc</span>'}
                         </td>
 
                         <td class="p-4 text-center font-bold text-sm">
@@ -185,15 +185,15 @@
 
                         <td class="p-4 text-center space-x-2">
                             <button onclick="openEditModal(${i})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-yellow-200 text-yellow-600 hover:bg-yellow-50"
+                                class="le-btn le-btn--warning-soft le-btn--icon"
                                 title="Edit">
-                                ✏️
+                                <i class="bi bi-pencil"></i>
                             </button>
 
                             <button onclick="openDeleteModal(${i})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-red-200 text-red-600 hover:bg-red-50"
+                                class="le-btn le-btn--danger-soft le-btn--icon"
                                 title="Hapus">
-                                🗑
+                                <i class="bi bi-trash3"></i>
                             </button>
                         </td>
                     </tr>

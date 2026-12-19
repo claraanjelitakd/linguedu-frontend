@@ -3,9 +3,13 @@
 @section('title', 'Manajemen Kuis & Evaluasi')
 
 @section('content')
-    <div class="container py-5">
-        <h2 class="fw-bold mb-2">📝 Manajemen Kuis & Evaluasi</h2>
-        <p class="text-muted mb-4">Kelola soal kuis berdasarkan Paket, Bahasa, Level, dan Materi.</p>
+    <div class="le-admin-page">
+        <div class="le-page-head">
+            <div>
+                <h1>Manajemen Kuis & Evaluasi</h1>
+                <p>Kelola soal kuis berdasarkan Paket, Bahasa, Level, dan Materi.</p>
+            </div>
+        </div>
 
         {{-- FILTER ATAS: PAKET / BAHASA / LEVEL / MATERI --}}
         <div class="card mb-4">
@@ -56,7 +60,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="mb-0 fw-semibold">Daftar Soal Kuis</h5>
             <button class="btn btn-primary" id="btnAddSoal" disabled>
-                + Tambah Soal
+                <i class="bi bi-plus-lg"></i> Tambah Soal
             </button>
         </div>
 

@@ -1,56 +1,55 @@
-@extends('layouts.main')
+@extends('layouts.auth')
+@section('title', 'Login Admin - LinguEdu')
+@section('panel_title', 'Panel admin LinguEdu')
+@section('panel_text', 'Kelola member, paket, bahasa, materi, kuis, dan ujian sertifikasi dari satu tempat.')
 
 @section('content')
-
-<div class="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-    <div class="w-full max-w-md bg-white shadow-lg rounded-xl p-8">
-
-        {{-- Logo / Title --}}
-        <h2 class="text-2xl font-bold text-center text-gray-800 mb-2">Admin Panel</h2>
-        <p class="text-center text-gray-500 mb-6 text-sm">Silakan login sebagai administrator</p>
+    <div>
+        <span class="le-badge le-badge--brand"><i class="bi bi-shield-lock-fill"></i> Administrator</span>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-3 mb-1">Admin Panel</h1>
+        <p class="text-slate-500 m-0">Silakan login sebagai administrator.</p>
 
         {{-- Pesan error login --}}
         @if ($errors->any())
-            <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded text-sm">
-                {{ $errors->first() }}
+            <div class="le-alert le-alert--danger mt-6">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <div>{{ $errors->first() }}</div>
             </div>
         @endif
 
         {{-- Form Login: login.perform mengarahkan admin ke admin.dashboard --}}
-        <form action="{{ route('login.perform') }}" method="POST">
+        <form action="{{ route('login.perform') }}" method="POST" class="mt-8">
             @csrf
 
             {{-- Email --}}
-            <label class="block mb-3">
-                <span class="text-gray-700 text-sm">Email</span>
-                <input type="email" name="email" value="{{ old('email') }}" required
-                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    placeholder="admin@example.com">
-            </label>
+            <div class="le-field">
+                <label class="le-label" for="email">Email</label>
+                <div class="le-input-group">
+                    <i class="bi bi-envelope"></i>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required class="le-input" placeholder="admin@example.com">
+                </div>
+            </div>
 
             {{-- Password --}}
-            <label class="block mb-4">
-                <span class="text-gray-700 text-sm">Password</span>
-                <input type="password" name="password" required
-                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                    placeholder="••••••••">
-            </label>
+            <div class="le-field">
+                <label class="le-label" for="password">Password</label>
+                <div class="le-input-group">
+                    <i class="bi bi-lock"></i>
+                    <input id="password" type="password" name="password" required class="le-input" placeholder="••••••••">
+                </div>
+            </div>
 
             {{-- Tombol login --}}
-            <button type="submit"
-                class="w-full py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition">
+            <button type="submit" class="le-btn le-btn--primary le-btn--lg le-btn--block mt-2">
                 Login Admin
             </button>
         </form>
 
         {{-- Link Back --}}
-        <div class="text-center mt-6">
-            <a href="{{ route('login') }}" class="text-sm text-blue-600 hover:underline">
-                Login sebagai User →
+        <div class="text-center mt-8">
+            <a href="{{ route('login') }}" class="text-sm font-bold text-brand-600 hover:text-brand-700">
+                Login sebagai User <i class="bi bi-arrow-right"></i>
             </a>
         </div>
-
     </div>
-</div>
-
 @endsection

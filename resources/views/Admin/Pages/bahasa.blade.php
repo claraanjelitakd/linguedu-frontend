@@ -2,28 +2,28 @@
 @section('title', 'Manajemen Bahasa')
 
 @section('content')
-    <div class="p-6">
+    <div class="le-admin-page">
 
         {{-- HEADER --}}
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-gray-800">Manajemen Bahasa</h1>
+        <div class="le-page-head">
+            <h1>Manajemen Bahasa</h1>
 
             <button onclick="openAddModal()"
-                class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 shadow text-sm font-semibold">
-                + Tambah Bahasa
+                class="le-btn le-btn--primary">
+                <i class="bi bi-plus-lg"></i> Tambah Bahasa
             </button>
         </div>
 
 
 
         {{-- TABEL --}}
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <table class="w-full border-collapse">
-                <thead class="bg-gray-100">
+        <div class="le-card le-table-wrap">
+            <table class="le-table">
+                <thead>
                     <tr>
-                        <th class="p-4 text-left w-1/4">Nama Bahasa</th>
-                        <th class="p-4 text-left w-2/4">Deskripsi</th>
-                        <th class="p-4 text-center w-1/4">Aksi</th>
+                        <th class="text-left w-1/4">Nama Bahasa</th>
+                        <th class="text-left w-2/4">Deskripsi</th>
+                        <th class="text-center w-1/4">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="bahasaList"></tbody>
@@ -32,27 +32,27 @@
     </div>
 
     {{-- ================= MODAL TAMBAH ================= --}}
-    <div id="addModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-11/12 md:w-1/2 rounded-xl p-6 shadow-lg">
-            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Tambah Bahasa</h2>
+    <div id="addModal" class="le-modal-backdrop hidden">
+        <div class="le-modal">
+            <h2 class="text-xl font-extrabold mb-5">Tambah Bahasa</h2>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm text-gray-700">Nama Bahasa</label>
-                <input id="addNama" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm"
+                <label class="le-label">Nama Bahasa</label>
+                <input id="addNama" type="text" class="le-input mt-1"
                     placeholder="Contoh: Inggris">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm text-gray-700">Deskripsi</label>
-                <textarea id="addDesc" class="w-full border p-2 rounded-lg mt-1 text-sm" rows="3"
+                <label class="le-label">Deskripsi</label>
+                <textarea id="addDesc" class="le-input mt-1" rows="3"
                     placeholder="Contoh: Bahasa Inggris untuk kebutuhan umum, bisnis, dst."></textarea>
             </div>
 
-            <div class="flex justify-end mt-6">
-                <button onclick="closeAddModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeAddModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="saveAdd()" class="px-4 py-2 bg-blue-600 text-white rounded text-sm font-semibold">
+                <button onclick="saveAdd()" class="le-btn le-btn--primary">
                     Simpan
                 </button>
             </div>
@@ -60,27 +60,27 @@
     </div>
 
     {{-- ================= MODAL EDIT ================= --}}
-    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-11/12 md:w-1/2 rounded-xl p-6 shadow-lg">
-            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Edit Bahasa</h2>
+    <div id="editModal" class="le-modal-backdrop hidden">
+        <div class="le-modal">
+            <h2 class="text-xl font-extrabold mb-5">Edit Bahasa</h2>
 
             <input type="hidden" id="editIndex">
 
             <div class="mb-4">
-                <label class="font-semibold text-sm text-gray-700">Nama Bahasa</label>
-                <input id="editNama" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm">
+                <label class="le-label">Nama Bahasa</label>
+                <input id="editNama" type="text" class="le-input mt-1">
             </div>
 
             <div class="mb-4">
-                <label class="font-semibold text-sm text-gray-700">Deskripsi</label>
-                <textarea id="editDesc" class="w-full border p-2 rounded-lg mt-1 text-sm" rows="3"></textarea>
+                <label class="le-label">Deskripsi</label>
+                <textarea id="editDesc" class="le-input mt-1" rows="3"></textarea>
             </div>
 
-            <div class="flex justify-end mt-6">
-                <button onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeEditModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="saveEdit()" class="px-4 py-2 bg-yellow-500 text-white rounded text-sm font-semibold">
+                <button onclick="saveEdit()" class="le-btn le-btn--primary">
                     Update
                 </button>
             </div>
@@ -88,20 +88,20 @@
     </div>
 
     {{-- ================= MODAL DELETE ================= --}}
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-96 rounded-xl p-6 shadow-lg text-center">
-            <h2 class="text-xl font-semibold mb-2 text-gray-800">Hapus Bahasa Ini?</h2>
-            <p class="text-sm text-gray-600 mb-4">
+    <div id="deleteModal" class="le-modal-backdrop hidden">
+        <div class="le-modal text-center" style="max-width:420px">
+            <h2 class="text-lg font-extrabold mt-1 mb-2">Hapus Bahasa Ini?</h2>
+            <p class="text-sm text-slate-600 mb-4">
                 Jika bahasa masih dipakai di kursus, penghapusan bisa gagal.
             </p>
 
             <input type="hidden" id="deleteIndex">
 
             <div class="flex justify-center mt-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+                <button onclick="closeDeleteModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="confirmDelete()" class="px-4 py-2 bg-red-600 text-white rounded text-sm font-semibold">
+                <button onclick="confirmDelete()" class="le-btn le-btn--danger">
                     Hapus
                 </button>
             </div>
@@ -147,7 +147,7 @@
             if (!bahasas.length) {
                 list.innerHTML = `
                     <tr>
-                        <td colspan="3" class="p-6 text-center text-gray-400 text-sm">
+                        <td colspan="3" class="p-6 text-center text-slate-400 text-sm">
                             Belum ada data bahasa.
                         </td>
                     </tr>`;
@@ -156,23 +156,23 @@
 
             bahasas.forEach((b, i) => {
                 list.innerHTML += `
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="p-4 font-semibold text-gray-800 align-top">
+                    <tr >
+                        <td class="p-4 font-semibold text-slate-800 align-top">
                             ${b.nama_bahasa}
                         </td>
-                        <td class="p-4 text-sm text-gray-600 align-top">
+                        <td class="p-4 text-sm text-slate-600 align-top">
                             ${truncate(b.desc ?? '')}
                         </td>
                         <td class="p-4 text-center space-x-2 align-top">
                             <button onclick="openEditModal(${i})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-yellow-200 text-yellow-600 hover:bg-yellow-50"
+                                class="le-btn le-btn--warning-soft le-btn--icon"
                                 title="Edit">
-                                ✏️
+                                <i class="bi bi-pencil"></i>
                             </button>
                             <button onclick="openDeleteModal(${i})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-red-200 text-red-600 hover:bg-red-50"
+                                class="le-btn le-btn--danger-soft le-btn--icon"
                                 title="Hapus">
-                                🗑
+                                <i class="bi bi-trash3"></i>
                             </button>
                         </td>
                     </tr>
