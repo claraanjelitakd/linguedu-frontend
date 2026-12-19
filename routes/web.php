@@ -396,7 +396,7 @@ Route::post('/frontend-update-session', function (Request $request) {
 Route::view('/admin/login', 'auth.loginadmin')->name('admin.login');
 
 Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
+    return view('Admin.dashboard');
 })->name('admin.dashboard');
 
 Route::get('/admin/users', function () {
