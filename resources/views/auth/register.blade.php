@@ -246,6 +246,10 @@
             const backToLangBtn = document.getElementById('backToLang');
             const editDataBtn = document.getElementById('editData');
 
+            // Pilihan dari halaman utama, contoh: /register?bahasa=jepang atau /register?paket=2
+            const params = new URLSearchParams(location.search);
+            let bahasaAwal = (params.get('bahasa') || '').toLowerCase();
+
             // STATE
             let selectedPaketId = null;
             let selectedPaketName = null;
@@ -281,6 +285,12 @@
                     // Load semua bahasa
                     await loadBahasa();
                     goToStep(1); // pindah ke Step 2
+
+                    // Bahasa sudah dipilih di halaman utama: langsung ke langkah berikutnya, sekali saja
+                    if (bahasaAwal) {
+                        [...bahasaContainer.children].find(el => el.textContent.toLowerCase().includes('bahasa ' + bahasaAwal))?.click();
+                        bahasaAwal = '';
+                    }
                 });
             });
 
@@ -427,6 +437,7 @@
             });
 
             goToStep(0);
+            [...document.querySelectorAll('.paket-card')].find(c => c.dataset.id_paket === params.get('paket'))?.click();
         });
     </script>
 @endpush

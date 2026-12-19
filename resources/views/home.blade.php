@@ -1,309 +1,171 @@
 @extends('layouts.main')
-@section('title', 'LinguEdu - Home')
+@section('title', 'LinguEdu: belajar bahasa bareng Kiko')
+
+@php
+    $mulai = Auth::check() ? route('dashboard.index') : route('register.simulasi');
+    $ajakan = Auth::check() ? 'Lanjut belajar' : 'Mulai belajar';
+@endphp
 
 @section('content')
-
-    <!-- Hero -->
-    <section class="relative overflow-hidden" style="background: radial-gradient(80% 90% at 100% 0%, #ede9fe 0%, transparent 60%), radial-gradient(60% 70% at 0% 100%, #e0e7ff 0%, transparent 60%), #fff;">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 md:py-24 grid gap-12 lg:grid-cols-2 items-center">
-            <div class="animate-fadeIn">
-                <span class="le-badge le-badge--brand"><i class="bi bi-stars"></i> Platform belajar bahasa #1 untukmu</span>
-                <h1 class="text-4xl md:text-6xl font-extrabold leading-[1.05] mt-5 mb-5 text-slate-900">
-                    Belajar Bahasa Dunia dengan <span class="text-brand-600">LinguEdu</span>
-                </h1>
-                <p class="text-lg text-slate-500 max-w-xl mb-8">
-                    Tingkatkan kemampuanmu & raih sertifikasi internasional bersama kami. Materi berjenjang, kuis otomatis, dan laporan progres dalam satu aplikasi.
-                </p>
-                <div class="flex flex-wrap gap-3">
-                    <button id="getStartedBtn" type="button" aria-haspopup="dialog" aria-controls="authModal"
-                        class="le-btn le-btn--primary le-btn--lg">
-                        Mulai Sekarang <i class="bi bi-arrow-right"></i>
-                    </button>
-                    <a href="#paket" class="le-btn le-btn--ghost le-btn--lg">Lihat Paket</a>
+    <div class="lp">
+        {{-- PEMBUKA --}}
+        <section class="lp-hero" id="lpHero">
+            <div class="lp-wrap lp-hero__grid">
+                <div>
+                    <h1>Belajar bahasa, sedikit demi sedikit, bareng Kiko.</h1>
+                    <p class="lp-lead">Video, teori, kuis, dan latihan telepon dalam bahasa Inggris, Jepang, atau Korea.</p>
+                    <div class="lp-cta">
+                        <a href="{{ $mulai }}" class="le-btn le-btn--lg lp-btn">{{ $ajakan }}</a>
+                        <a href="#paket" class="le-btn le-btn--lg lp-btn lp-btn--line">Lihat paket</a>
+                    </div>
                 </div>
-                <div class="mt-10 flex items-center gap-6 text-sm text-slate-500">
-                    <div class="flex items-center gap-2"><i class="bi bi-patch-check-fill text-brand-600 text-lg"></i> Sertifikat resmi</div>
-                    <div class="flex items-center gap-2"><i class="bi bi-phone-fill text-brand-600 text-lg"></i> Bisa di HP</div>
-                    <div class="hidden sm:flex items-center gap-2"><i class="bi bi-lightning-charge-fill text-brand-600 text-lg"></i> Kuis otomatis</div>
+                <div class="lp-kiko">
+                    <span class="lp-word lp-word--1" lang="en">Hello!</span>
+                    <span class="lp-word lp-word--2" lang="ja">こんにちは</span>
+                    <span class="lp-word lp-word--3" lang="ko">안녕하세요</span>
+                    @include('partials.mascot')
                 </div>
             </div>
+        </section>
 
-            {{-- Preview aplikasi --}}
-            <div class="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-                <div class="le-card p-5 md:p-6 shadow-2xl">
-                    <div class="le-hero p-5">
-                        <div class="relative z-10">
-                            <p class="text-xs text-white/75 m-0">Halo, Nadia! 👋</p>
-                            <p class="font-extrabold text-xl mt-1 mb-3">Bahasa Inggris · Basic</p>
-                            <div class="le-progress le-progress--light"><span style="width: 68%"></span></div>
-                            <p class="text-xs text-white/75 mt-2 mb-0">68% selesai · Level 2</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-4 gap-2 mt-4">
-                        <div class="le-tile p-3"><span class="le-stat__icon le-tint-brand"><i class="bi bi-journal-richtext"></i></span>Materi</div>
-                        <div class="le-tile p-3"><span class="le-stat__icon le-tint-green"><i class="bi bi-graph-up-arrow"></i></span>Progress</div>
-                        <div class="le-tile p-3"><span class="le-stat__icon le-tint-amber"><i class="bi bi-trophy-fill"></i></span>Ujian</div>
-                        <div class="le-tile p-3"><span class="le-stat__icon le-tint-violet"><i class="bi bi-award-fill"></i></span>Sertifikat</div>
-                    </div>
-                    <div class="mt-4 space-y-2">
-                        @foreach ([['Greetings and Introductions', 'Lulus · 100', 'le-tint-green', 'bi-check-lg'], ['Simple Present Tense', 'Sedang dipelajari', 'le-tint-brand', 'bi-play-fill']] as $row)
-                            <div class="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                                <span class="le-stat__icon {{ $row[2] }}" style="width:38px;height:38px;font-size:16px"><i class="bi {{ $row[3] }}"></i></span>
-                                <div class="flex-1">
-                                    <p class="text-sm font-bold m-0">{{ $row[0] }}</p>
-                                    <p class="text-xs text-slate-500 m-0">{{ $row[1] }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+        {{-- PILIH BAHASA --}}
+        <section id="bahasa" class="lp-wrap lp-sec">
+            <h2>Mau belajar bahasa apa?</h2>
+            <div class="lp-langs">
+                @foreach ([['inggris', 'Inggris', 'en', 'Hello!', 'Abc'], ['jepang', 'Jepang', 'ja', 'こんにちは', 'あ'], ['korea', 'Korea', 'ko', '안녕하세요', '한']] as [$kunci, $nama, $kode, $sapa, $huruf])
+                    <a href="{{ route('register.simulasi', ['bahasa' => $kunci]) }}" class="lp-lang">
+                        <span class="lp-lang__glyph" lang="{{ $kode }}" aria-hidden="true">{{ $huruf }}</span>
+                        <span>
+                            <strong>Bahasa {{ $nama }}</strong>
+                            <span class="lp-lang__hi" lang="{{ $kode }}">{{ $sapa }}</span>
+                        </span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+
+        {{-- CARA BELAJAR --}}
+        <section id="cara" class="lp-band">
+            <div class="lp-wrap lp-sec">
+                <h2>Cara belajarnya</h2>
+                <ol class="lp-steps">
+                    @foreach ([['bi-play-fill', 'Tonton video', 'Setiap materi dibuka dengan video.'], ['bi-book-fill', 'Baca teori', 'Konsep, contoh, dan ringkasannya.'], ['bi-patch-question-fill', 'Kerjakan kuis', 'Nilai langsung keluar. Lulus mulai dari 60.'], ['bi-unlock-fill', 'Buka level baru', 'Selesaikan satu level, level berikutnya terbuka.']] as [$ikon, $judul, $teks])
+                        <li>
+                            <span class="lp-steps__icon"><i class="bi {{ $ikon }}" aria-hidden="true"></i></span>
+                            <h3>{{ $judul }}</h3>
+                            <p>{{ $teks }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </section>
+
+        {{-- TELEPON KIKO --}}
+        <section id="telepon" class="lp-wrap lp-sec lp-split">
+            <div class="lp-phone" role="img" aria-label="Contoh telepon dengan Kiko. Kiko bertanya: Where are you from? Jawaban yang dipilih: I am from Indonesia.">
+                <div aria-hidden="true">
+                    <p class="lp-phone__name">Kiko <span>00:12</span></p>
+                    <div class="lp-phone__face is-talking">@include('partials.mascot', ['headset' => true])</div>
+                    <p class="lp-phone__say">Nice to meet you! Where are you from?</p>
+                    <p class="lp-phone__reply">I am a student.</p>
+                    <p class="lp-phone__reply lp-phone__reply--ok"><i class="bi bi-check-lg"></i> I am from Indonesia.</p>
                 </div>
-                <div class="absolute -left-4 -bottom-6 hidden md:flex le-card px-4 py-3 items-center gap-3 shadow-xl">
-                    <span class="le-stat__icon le-tint-amber" style="width:40px;height:40px;font-size:18px"><i class="bi bi-trophy-fill"></i></span>
-                    <div>
-                        <p class="text-xs text-slate-500 m-0">Nilai kuis</p>
-                        <p class="font-extrabold m-0">100 / 100</p>
+            </div>
+            <div>
+                <h2>Latihan ngobrol lewat telepon</h2>
+                <p class="lp-lead">Kiko menelepon dan bertanya. Kamu menjawab dengan mengetuk pilihan, atau mengucapkannya.</p>
+                <ul class="lp-checks">
+                    <li>Topik sehari-hari: kenalan dan pesan kopi</li>
+                    <li>Ada cara baca dan artinya</li>
+                    <li>Salah jawab? Coba lagi sampai pas</li>
+                </ul>
+            </div>
+        </section>
+
+        {{-- KEMAJUAN DAN SERTIFIKAT --}}
+        <section class="lp-band">
+            <div class="lp-wrap lp-sec lp-split lp-split--flip">
+                <div>
+                    <h2>Lihat kemajuanmu, raih sertifikat</h2>
+                    <p class="lp-lead">Progres tiap level dan semua nilai kuis tercatat. Setelah Level 3 selesai, ikuti ujian akhir. Nilai 70 ke atas mendapat sertifikat LinguEdu yang bisa diunduh sebagai PDF.</p>
+                </div>
+                <div class="lp-cert" role="img" aria-label="Contoh sertifikat LinguEdu untuk Nadia Putri, Bahasa Inggris Basic, nilai 100.">
+                    <div aria-hidden="true">
+                        <span class="lp-cert__tag">Contoh</span>
+                        <i class="bi bi-award-fill"></i>
+                        <p>Sertifikat Kelulusan</p>
+                        <strong>Nadia Putri</strong>
+                        <p>Bahasa Inggris, Basic</p>
+                        <span class="lp-cert__score">100 / 100</span>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Modal Pilihan Login / Register -->
-    <div id="authModal" class="le-modal-backdrop hidden">
-        <div class="le-modal le-modal--lg relative animate-fadeSlide" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" tabindex="-1">
-            <button id="closeModal" class="le-icon-btn absolute top-4 right-4" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>
-            <h2 id="authModalTitle" class="text-2xl font-extrabold text-center mt-2 mb-2">Selamat Datang di LinguEdu!</h2>
-            <p class="text-center text-slate-500 mb-8">Pilih opsi untuk melanjutkan</p>
+        {{-- PAKET --}}
+        <section id="paket" class="lp-wrap lp-sec">
+            <h2>Pilih paket</h2>
+            @if (count($paket))
+                <div class="lp-plans" tabindex="0" role="group" aria-label="Daftar paket">
+                    @foreach ($paket as $p)
+                        @php $favorit = strtolower($p['nama_paket']) === 'intermediate'; @endphp
+                        <article class="lp-plan {{ $favorit ? 'lp-plan--fav' : '' }}">
+                            <h3>{{ $p['nama_paket'] }} @if ($favorit)<span>Favorit</span>@endif</h3>
+                            <p class="lp-plan__price">Rp{{ number_format($p['harga'], 0, ',', '.') }}</p>
+                            <ul class="lp-checks">
+                                @foreach (array_filter(array_map('trim', preg_split('/[,\r\n]+/', $p['desc'] ?? ''))) as $isi)
+                                    <li>{{ ucfirst($isi) }}</li>
+                                @endforeach
+                            </ul>
+                            <a href="{{ route('register.simulasi', ['paket' => $p['id']]) }}" class="le-btn le-btn--block lp-btn {{ $favorit ? '' : 'lp-btn--line' }}">Pilih {{ $p['nama_paket'] }}</a>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p class="le-card le-empty">Daftar paket belum bisa dimuat. Coba muat ulang halaman ini sebentar lagi.</p>
+            @endif
+        </section>
 
-            <div class="grid sm:grid-cols-2 gap-4">
-                <!-- Login Card -->
-                <a href="{{ route('login') }}" class="group le-card le-card--hover p-6 text-center block">
-                    <span class="le-stat__icon le-tint-brand mx-auto" style="width:56px;height:56px;font-size:24px"><i class="bi bi-box-arrow-in-right"></i></span>
-                    <h3 class="text-lg font-extrabold mt-4 mb-1">Sudah Punya Akun?</h3>
-                    <p class="text-sm text-slate-500 m-0">Masuk ke akunmu dan lanjutkan progres belajarmu.</p>
-                    <span class="mt-4 inline-flex items-center gap-1 text-sm text-brand-600 font-bold">Login Sekarang <i class="bi bi-arrow-right"></i></span>
-                </a>
-
-                <!-- Register Card -->
-                <a href="{{ route('register.simulasi') }}" class="group le-card le-card--hover p-6 text-center block">
-                    <span class="le-stat__icon le-tint-amber mx-auto" style="width:56px;height:56px;font-size:24px"><i class="bi bi-stars"></i></span>
-                    <h3 class="text-lg font-extrabold mt-4 mb-1">Baru di LinguEdu?</h3>
-                    <p class="text-sm text-slate-500 m-0">Daftar sekarang dan pilih program bahasa impianmu.</p>
-                    <span class="mt-4 inline-flex items-center gap-1 text-sm text-amber-600 font-bold">Daftar Sekarang <i class="bi bi-arrow-right"></i></span>
-                </a>
+        {{-- PERTANYAAN --}}
+        <section class="lp-band">
+            <div class="lp-wrap lp-sec lp-faq">
+                <h2>Pertanyaan yang sering muncul</h2>
+                <div>
+                    @foreach ([['Kapan akun saya aktif?', 'Setelah admin memeriksa bukti pembayaranmu. Sebelum itu kamu belum bisa masuk.'], ['Bagaimana cara membayar?', 'Transfer BCA atau scan QRIS di halaman pendaftaran, lalu unggah bukti pembayarannya dalam format JPG atau PNG.'], ['Bisa dibuka di HP?', 'Bisa. Semua halaman menyesuaikan layar HP, dan tidak perlu memasang aplikasi.'], ['Berapa kali boleh ikut ujian akhir?', 'Satu kali, jadi selesaikan dulu semua materi dan kuisnya. Kuis per materi boleh diulang.']] as [$tanya, $jawab])
+                        <details>
+                            <summary>{{ $tanya }}</summary>
+                            <p>{{ $jawab }}</p>
+                        </details>
+                    @endforeach
+                </div>
             </div>
-        </div>
+        </section>
+
+        {{-- AJAKAN TERAKHIR --}}
+        <section class="lp-wrap lp-sec">
+            <div class="lp-end">
+                @include('partials.mascot', ['headset' => true])
+                <div>
+                    <h2>Kiko sudah menunggu teleponmu</h2>
+                    <a href="{{ $mulai }}" class="le-btn le-btn--lg le-btn--white">{{ $ajakan }}</a>
+                </div>
+            </div>
+        </section>
     </div>
 
-    @push('scripts')
-        <script>
-            // Aman: cek elemen sebelum menambahkan listener
-            const btn = document.getElementById('getStartedBtn');
-            const modal = document.getElementById('authModal');
-            const close = document.getElementById('closeModal');
-
-            if (btn && modal) {
-                btn.addEventListener('click', () => {
-                    modal.classList.remove('hidden');
-                    // mencegah scroll body saat modal terbuka
-                    document.body.classList.add('overflow-hidden');
-                    // fokus pada modal untuk aksesibilitas
-                    modal.querySelector('[role]')?.focus?.();
-                });
-            }
-
-            if (close && modal) {
-                close.addEventListener('click', () => {
-                    modal.classList.add('hidden');
-                    document.body.classList.remove('overflow-hidden');
-                });
-            }
-
-            if (modal) {
-                // klik di luar konten modal untuk menutup
-                modal.addEventListener('click', (e) => {
-                    if (e.target === modal) {
-                        modal.classList.add('hidden');
-                        document.body.classList.remove('overflow-hidden');
-                    }
-                });
-                // tutup dengan ESC
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                        modal.classList.add('hidden');
-                        document.body.classList.remove('overflow-hidden');
-                    }
-                });
-            }
-
-            // Animasi sederhana
-            document.querySelectorAll('.animate-fadeIn').forEach(el => {
-                el.style.opacity = 0;
-                setTimeout(() => {
-                    el.style.transition = 'opacity 1s ease';
-                    el.style.opacity = 1;
-                }, 300);
-            });
-        </script>
-    @endpush
-
-    <!-- Keunggulan Section -->
-    <section id="fitur" class="py-16 md:py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <p class="le-eyebrow m-0">Kenapa LinguEdu</p>
-                <h2 class="text-3xl md:text-4xl font-extrabold mt-2 mb-3">Keunggulan Kami</h2>
-                <p class="text-slate-500 m-0">Semua yang kamu butuhkan untuk belajar bahasa secara terarah.</p>
-            </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                @foreach ([['bi-mortarboard-fill', 'le-tint-brand', 'Sertifikasi Internasional', 'Dapatkan sertifikat resmi diakui dunia.'], ['bi-person-video3', 'le-tint-green', 'Native Speaker', 'Belajar langsung dari pengajar luar negeri.'], ['bi-phone-fill', 'le-tint-sky', 'Fleksibel', 'Akses kelas kapan pun, di mana pun.'], ['bi-gem', 'le-tint-violet', 'Materi Premium', 'Koleksi materi terkurasi oleh ahli bahasa.']] as $f)
-                    <div class="le-card le-card--hover le-card__body">
-                        <span class="le-stat__icon {{ $f[1] }}"><i class="bi {{ $f[0] }}"></i></span>
-                        <h3 class="text-lg font-extrabold mt-4 mb-1">{{ $f[2] }}</h3>
-                        <p class="text-sm text-slate-500 m-0">{{ $f[3] }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <!-- Program Bahasa Section -->
-    <section id="program" class="py-16 md:py-24 bg-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <p class="le-eyebrow m-0">Pilih bahasamu</p>
-                <h2 class="text-3xl md:text-4xl font-extrabold mt-2 mb-3">Program Bahasa</h2>
-                <p class="text-slate-500 m-0">Tiga bahasa populer dengan jalur belajar yang jelas.</p>
-            </div>
-            <div class="grid md:grid-cols-3 gap-5">
-                @foreach ([['flag' => 'gb', 'nama' => 'Bahasa Inggris', 'detail' => ['TOEFL', 'IELTS', 'Business English', 'Conversation']], ['flag' => 'jp', 'nama' => 'Bahasa Jepang', 'detail' => ['JLPT N5-N1', 'Kanji Master', 'Daily Conversation']], ['flag' => 'kr', 'nama' => 'Bahasa Korea', 'detail' => ['TOPIK I & II', 'K-Drama Korean', 'Hangul Master']]] as $lang)
-                    <div class="le-card le-card--hover le-card__body">
-                        <div class="flex items-center gap-4 mb-5">
-                            <img src="https://flagcdn.com/w160/{{ $lang['flag'] }}.png" alt="{{ $lang['nama'] }}"
-                                class="w-14 h-10 object-cover rounded-lg shadow-sm ring-1 ring-slate-200">
-                            <h3 class="text-xl font-extrabold m-0">{{ $lang['nama'] }}</h3>
-                        </div>
-                        <ul class="space-y-2 list-none p-0 m-0">
-                            @foreach ($lang['detail'] as $d)
-                                <li class="flex items-center gap-2 text-sm text-slate-600"><i class="bi bi-check-circle-fill text-brand-500"></i> {{ $d }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    <!-- Paket Section -->
-    <section id="paket" class="py-16 md:py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <p class="le-eyebrow m-0">Harga</p>
-                <h2 class="text-3xl md:text-4xl font-extrabold mt-2 mb-3">Pilih Paket Belajar</h2>
-                <p class="text-slate-500 m-0">Mulai dari dasar sampai siap ujian sertifikasi.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-5 items-stretch">
-                @forelse ($paket as $index => $p)
-            @php
-                $nama = $p['nama_paket'] ?? 'Paket ' . ($index + 1);
-                $isFav = strtolower($nama) === 'intermediate'; // tandai paket favorit
-
-                // bullet default berdasarkan nama paket (kalau di DB belum ada deskripsi)
-                $defaultBullets = match (strtolower($nama)) {
-                    'basic' => [
-                        '🔹 8x Modul Video Interaktif',
-                        '🔹 Latihan Soal Setiap Bab',
-                        '🔹 Akses Quiz Otomatis dan Skor Langsung',
-                        '🔹 Sertifikat Level Dasar (CEFR A1–A2)',
-                        '🔹 Durasi akses 3 bulan',
-                        '🔹 Cocok untuk pemula tanpa pengalaman',
-                    ],
-                    'intermediate' => [
-                        '⭐ 12x Modul Terstruktur + Challenge Mingguan',
-                        '⭐ Simulasi Listening & Reading Adaptif',
-                        '⭐ Sistem Penilaian Otomatis per Level',
-                        '⭐ Sertifikat Level Menengah (CEFR B1–B2)',
-                        '⭐ Durasi akses 6 bulan',
-                        '⭐ Fitur “Retry Quiz” & Progress Tracking Realtime',
-                        '⭐ Unlock Badge & Leveling Achievement',
-                    ],
-                    default => [
-                        '🏅 Modul advanced + ujian akhir',
-                        '🏅 Akses semua level sebelumnya',
-                        '🏅 Sertifikat resmi LinguEdu',
-                        '🏅 Simulasi tes global',
-                        '🏅 Durasi akses panjang + laporan hasil ujian',
-                    ],
-                };
-
-                // kalau di DB ada kolom "deskripsi" (teks multi-baris), kita pecah jadi bullet
-                $desc = $p['deskripsi'] ?? '';
-                $bullets = [];
-
-                if (trim($desc) !== '') {
-                    $lines = preg_split("/[\r\n]+/", $desc);
-                    foreach ($lines as $line) {
-                        $line = trim($line);
-                        if ($line !== '') {
-                            $bullets[] = $line;
-                        }
-                    }
-                }
-
-                if (empty($bullets)) {
-                    $bullets = $defaultBullets;
-                }
-            @endphp
-
-                    <div class="relative flex flex-col rounded-3xl p-7 {{ $isFav ? 'text-white shadow-2xl md:-my-3' : 'le-card' }}"
-                        @if ($isFav) style="background: radial-gradient(120% 140% at 100% 0%, #8b5cf6 0%, transparent 55%), linear-gradient(150deg, #312e81, #4f46e5);" @endif>
-                        @if ($isFav)
-                            <span class="absolute -top-3 right-6 le-badge" style="background:#fbbf24;color:#422006">
-                                <i class="bi bi-fire"></i> Terfavorit!
-                            </span>
-                        @endif
-
-                        <h3 class="text-2xl font-extrabold m-0 {{ $isFav ? 'text-white' : '' }}" @if ($isFav) style="color:#fff" @endif>
-                            {{ $nama }}
-                        </h3>
-                        @if (isset($p['harga']))
-                            <p class="mt-2 mb-0">
-                                <span class="text-3xl font-extrabold">Rp{{ number_format($p['harga'], 0, ',', '.') }}</span>
-                                <span class="text-sm {{ $isFav ? 'text-white/70' : 'text-slate-500' }}">/ paket</span>
-                            </p>
-                        @endif
-
-                        <ul class="space-y-3 my-6 text-sm list-none p-0 flex-1 {{ $isFav ? 'text-white/90' : 'text-slate-600' }}">
-                            @foreach ($bullets as $item)
-                                <li>{{ $item }}</li>
-                            @endforeach
-                        </ul>
-
-                        <a href="{{ route('register.simulasi') }}"
-                            class="le-btn le-btn--lg le-btn--block {{ $isFav ? 'le-btn--white' : 'le-btn--primary' }}">
-                            Pilih Paket {{ $nama }}
-                        </a>
-                    </div>
-                @empty
-                    <p class="md:col-span-3 le-empty">
-                        Belum ada paket yang terdaftar di sistem.
-                    </p>
-                @endforelse
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="bg-white py-16">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6">
-            <div class="le-hero text-center py-12">
-                <div class="relative z-10">
-                    <h2 class="text-3xl font-extrabold m-0">Siap mulai belajar hari ini?</h2>
-                    <p class="text-white/80 mt-3 mb-7">Daftar dalam 3 langkah, pilih paket dan bahasa, lalu mulai materi pertamamu.</p>
-                    <a href="{{ route('register.simulasi') }}" class="le-btn le-btn--white le-btn--lg">Daftar Sekarang <i class="bi bi-arrow-right"></i></a>
-                </div>
-            </div>
-        </div>
-    </section>
+    <div class="lp-sticky" id="lpSticky" inert>
+        <a href="{{ $mulai }}" class="le-btn le-btn--lg le-btn--block lp-btn">{{ $ajakan }}</a>
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        // Di HP, tombol ajakan menempel di bawah setelah bagian pembuka terlewati.
+        new IntersectionObserver(([e]) => {
+            const bar = document.getElementById('lpSticky');
+            bar.classList.toggle('is-on', !e.isIntersecting);
+            bar.inert = e.isIntersecting;
+        }).observe(document.getElementById('lpHero'));
+    </script>
+@endpush

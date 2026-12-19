@@ -13,9 +13,8 @@ use Illuminate\Support\Str;
 
 Route::get('/', function () {
     // Panggil API backend untuk ambil daftar paket
-    $response = Http::get('http://127.0.0.1:8000/api/paket');
-
-    $paket = $response->json('data') ?? [];   // sama seperti di register
+    // Kalau API sedang mati, halaman utama tetap terbuka tanpa daftar paket.
+    $paket = rescue(fn () => Http::timeout(5)->get('http://127.0.0.1:8000/api/paket')->json('data')) ?? [];
 
     return view('home', compact('paket'));
 })->name('home');
