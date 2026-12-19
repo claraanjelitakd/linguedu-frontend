@@ -21,19 +21,45 @@ users, packages, languages, lessons, quizzes and certificates. All data comes fr
 
 ## Contents
 
-1. [The problem](#the-problem)
-2. [Member site](#member-site)
-3. [Admin panel](#admin-panel)
-4. [Screenshots](#screenshots)
-5. [Tech stack](#tech-stack)
-6. [Architecture](#architecture)
-7. [Pages and the API calls behind them](#pages-and-the-api-calls-behind-them)
-8. [Getting started](#getting-started)
-9. [Demo accounts](#demo-accounts)
-10. [Testing and verification](#testing-and-verification)
-11. [Known issues](#known-issues)
-12. [Project structure](#project-structure)
-13. [Team and my role](#team-and-my-role)
+1. [Demo](#demo)
+2. [The problem](#the-problem)
+3. [Member site](#member-site)
+4. [Admin panel](#admin-panel)
+5. [Use cases](#use-cases)
+6. [Screenshots](#screenshots)
+7. [Tech stack](#tech-stack)
+8. [Architecture (C4)](#architecture-c4)
+9. [Pages and the API calls behind them](#pages-and-the-api-calls-behind-them)
+10. [Getting started](#getting-started)
+11. [Demo accounts](#demo-accounts)
+12. [Testing and verification](#testing-and-verification)
+13. [Known issues](#known-issues)
+14. [Development process (Agile)](#development-process-agile)
+15. [Project structure](#project-structure)
+16. [Team and my role](#team-and-my-role)
+
+## Demo
+
+Two short walkthroughs recorded from a local run of this front end against the API.
+
+### Member flow (40 s)
+
+A guest registers with a payment proof, the admin activates the account, the member studies a lesson, passes the
+quiz and sees the progress saved, and a member who finished Level 3 sees the exam result and the certificate.
+
+<img src="docs/demo/linguedu-demo.gif" alt="Animated walkthrough: landing page, four-step registration, admin dashboard and user activation, member dashboard, lessons by level, theory, quiz graded 100, updated progress, progress report, certification exam result and certificate." width="100%">
+
+Full-quality video: [docs/demo/linguedu-demo.mp4](docs/demo/linguedu-demo.mp4)
+
+### Admin panel (34 s)
+
+The admin checks the dashboard, activates a member, adds a package, adds a Level 3 lesson with a video link, writes
+its theory, adds a quiz question with the answer key, reviews the certification questions and edits the certificate
+template with its live preview.
+
+<img src="docs/demo/linguedu-admin-demo.gif" alt="Animated walkthrough of the admin panel: dashboard charts, user activation, adding a package, adding a lesson, writing theory, adding a quiz question, certification questions and the certificate template preview." width="100%">
+
+Full-quality video: [docs/demo/linguedu-admin-demo.mp4](docs/demo/linguedu-admin-demo.mp4)
 
 ## The problem
 
@@ -67,6 +93,10 @@ everything the student and the admin see.
 - **Quizzes**: choose package, language, level and lesson, then add, edit or delete A to D questions with the right answer
 - **Certification**: one exam per course with its own question bank
 - **Certificate template**: title, description and signer per course, with a live preview
+
+## Use cases
+
+<img src="docs/diagrams/use-case.svg" alt="Use case diagram. Guest: view packages and languages, register and upload payment proof. Member: log in, study lesson, take quiz, unlock next level, view progress report, take certification exam, download certificate. Admin: log in, activate member and check payment proof, manage packages and languages, manage lessons, theory and quizzes, manage certification and certificate template, view dashboard." width="100%">
 
 ## Screenshots
 
@@ -123,34 +153,19 @@ instead of the photo and the video player is not pictured.
 | Build | Vite 7 with `laravel-vite-plugin` |
 | Data | [LinguEdu Server API](https://github.com/claraanjelitakd/linguedu-api) on `http://127.0.0.1:8000/api`, PostgreSQL shared with the server |
 
-## Architecture
+## Architecture (C4)
 
 The front end runs as its own Laravel app on port 8001. Pages get their data in two ways: server-side with
 Laravel's `Http` client inside route closures, or in the browser with axios/fetch from the page scripts (most admin
 pages). Login is done through the API; the front end then signs the same user in to its own `web` guard, which is why
 it points at the same database as the server.
 
-```mermaid
-flowchart LR
-    U((Member / Admin))
-    subgraph FE[linguedu-frontend :8001]
-        W[routes/web.php<br/>route closures]
-        V[Blade views<br/>member, Admin, auth, profile]
-        J[Page scripts<br/>axios / fetch]
-        G[web guard + session<br/>api_user, api_token]
-    end
-    subgraph BE[LinguEdu Server :8000]
-        API[REST API /api]
-    end
-    DB[(PostgreSQL)]
-    U --> W --> V
-    V --> J
-    W -- Http::get / post --> API
-    J -- JSON --> API
-    W --> G
-    W -. progress and certificate queries .-> DB
-    API --> DB
-```
+<img src="docs/diagrams/c4-1-context.svg" alt="C4 level 1, system context: Member and Admin use LinguEdu; LinguEdu embeds YouTube videos; the browser loads UI libraries from public CDNs." width="100%">
+
+<img src="docs/diagrams/c4-2-containers.svg" alt="C4 level 2, containers: front end on port 8001 delivers page scripts; both call the Server API on port 8000 over HTTP JSON; the API reads and writes PostgreSQL; the front end also reads progress and certificate data from the same database." width="100%">
+
+The component view of the API (level 3) is in the
+[server README](https://github.com/claraanjelitakd/linguedu-api#architecture-c4).
 
 A member's path through the site:
 
@@ -267,6 +282,34 @@ Found while running the app for this documentation. The code is unchanged; these
 | Repository | Stray files are committed: `er` and `er --allow-unrelated-histories` (terminal output from a git command), the `.vite/` cache, and `my-react-app/node_modules/` with a Windows `.node` binary. |
 | Setup | No `.env.example` was committed; one is added with this documentation. |
 
+## Development process (Agile)
+
+The project was run with Agile in short sprints, from mid November to mid December 2025. Each sprint shipped the
+API endpoints and the matching screens together, tested by hand in the browser and with Postman.
+
+The table is **reconstructed from the commit history** of the original repositories
+([FE_LinguEdu](https://github.com/Adhioffc/FE_LinguEdu), [Server_LinguEdu](https://github.com/Adhioffc/Server_LinguEdu)):
+the dates are commit dates and the items are what those commits delivered, grouped into one-week sprints.
+
+| Sprint | Dates | Sprint goal | Delivered | By |
+|---|---|---|---|---|
+| 1 | 17 to 23 Nov 2025 | Foundation | Laravel front-end and API projects, database schema (users, packages, languages, courses, lessons, quizzes, results, certification), repositories | Clara |
+| 2 | 24 to 30 Nov 2025 | Accounts and master data | Course registration with payment proof, login by role, user management with activation status and transaction total, payment-proof review, package and language CRUD | Clara |
+| 3 | 1 to 7 Dec 2025 | Learning content | Lesson CRUD per package, language and level with video links; quizzes with A to D questions and grading; admin dashboard with charts and pending-activation notice; certification questions and certificate template; theory and quiz page styling | Clara, with styling by Dex |
+| 4 | 8 to 15 Dec 2025 | Learning flow and certification | Level lock and unlock with lesson progress (Dex); structured theory CRUD, video upload (MP4), certification exam and results, certificate page with PDF download, progress report, final UI polish (Clara) | Clara, Dex |
+
+```mermaid
+gantt
+    title LinguEdu sprints (reconstructed from commits)
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Sprints
+    Sprint 1 Foundation                 :s1, 2025-11-17, 7d
+    Sprint 2 Accounts and master data   :s2, 2025-11-24, 7d
+    Sprint 3 Learning content           :s3, 2025-12-01, 7d
+    Sprint 4 Learning flow and certification :s4, 2025-12-08, 8d
+```
+
 ## Project structure
 
 ```text
@@ -288,30 +331,31 @@ resources/
   js/                             app.js, authAdmin.js
 public/images/                    static images
 docs/screenshots/                 screens used in this README
+docs/demo/                        member and admin walkthroughs (GIF and MP4)
+docs/diagrams/                    C4 and use case diagrams (SVG)
 ```
 
 ## Team and my role
 
-LinguEdu was built by a team of three students for a software engineering (Rekayasa Perangkat Lunak) course project,
-November to December 2025. The original repositories are
-[Adhioffc/FE_LinguEdu](https://github.com/Adhioffc/FE_LinguEdu) and
+LinguEdu was a three-person software engineering (Rekayasa Perangkat Lunak) course project, November to December 2025.
+The original repositories are [Adhioffc/FE_LinguEdu](https://github.com/Adhioffc/FE_LinguEdu) and
 [Adhioffc/Server_LinguEdu](https://github.com/Adhioffc/Server_LinguEdu); this repository is my copy of the front end.
-A later merged and deploy-ready version is maintained at [Stylenecy/SI_LinguEdu](https://github.com/Stylenecy/SI_LinguEdu).
+A later merged, deploy-ready version is kept at [Stylenecy/SI_LinguEdu](https://github.com/Stylenecy/SI_LinguEdu).
 
-| Member | GitHub | Focus |
+**I was the lead developer and built most of the system, front end and back end.** I set up both projects on
+18 Nov 2025 and wrote 29 of the 36 front-end commits and 19 of the 22 server commits (merge commits excluded):
+
+- registration with payment proof, login by role and the member activation rule
+- user management with activation status, payment proof and transaction total
+- package, language and lesson management, including YouTube links and MP4 upload
+- structured theory per lesson
+- quizzes and server-side grading
+- certification tests, the exam, results, certificate templates and the certificate page with PDF download
+- the admin dashboard with charts and notifications, and the member progress report
+- every admin page in the front end, and the member video, theory, exam and certificate pages
+
+| Member | GitHub | Contribution (from the commit history) |
 |---|---|---|
-| Clara Angelita | [@claraanjelitakd](https://github.com/claraanjelitakd) | Project setup, admin panel, certification flow, progress report (details below) |
-| Adhi | [@adhioffc](https://github.com/adhioffc) | Repository owner; member dashboard, profile pages, login layout |
-| Dex | [@Stylenecy](https://github.com/Stylenecy) | Level lock and unlock, progress bars, member learning UI (lessons, theory, quiz), integration fixes |
-
-**My part.** I started the project (first commits on 18 Nov 2025) and wrote 32 of the 44 commits in the original
-front-end repository:
-
-- registration and login wired to the API, with role-based redirect
-- the whole admin panel: dashboard with charts and pending-activation notice, users with activation and payment proof, packages, languages, lessons with video upload, theory, quizzes, certification questions and certificate template
-- the member video and theory pages and the first version of the quiz page
-- the certification exam and the certificate page with PDF download
-- the progress report page
-
-On the server side I built most of the API these pages call; see the
-[server README](https://github.com/claraanjelitakd/linguedu-api#team-and-my-role).
+| Clara Angelita | [@claraanjelitakd](https://github.com/claraanjelitakd) | Lead developer, full stack: everything listed above |
+| Dex | [@Stylenecy](https://github.com/Stylenecy) | Joined in the last sprint: level lock and unlock, lesson progress tracking, and styling of the member lesson, theory and quiz pages (7 commits, 2 to 8 Dec); later made the merged deploy version |
+| Adhi | [@adhioffc](https://github.com/adhioffc) | Hosted the original repositories; profile pages and member layout in one commit (8 Dec) |
