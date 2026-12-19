@@ -50,7 +50,7 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0 fw-bold"><i class="bi bi-list-columns-reverse me-2"></i> Daftar Teori</h5>
             </div>
-            <div class="card-body p-4">
+            <div class="card-body p-4" style="overflow-x: auto">
                 <table class="table align-middle mb-0" id="teoriDataTable">
                     <thead class="table-light">
                         <tr>
