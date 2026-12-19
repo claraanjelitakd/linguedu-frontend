@@ -228,9 +228,8 @@ Route::prefix('member')->middleware('auth')->group(function () {
         };
 
         // 🔹 PANGGIL API BACKEND
-        $response = Http::get('http://127.0.0.1:8000/api/admin/hasil-tes', [
-            'member' => $userId,   // ini akan nge-filter di index()
-        ]);
+        $response = Http::withToken(session('api_token'))
+            ->get('http://127.0.0.1:8000/api/member/hasil-tes');
 
         $hasil = collect();
         $summary = [
@@ -402,8 +401,9 @@ Route::middleware(EnsureUserIsAdmin::class)->group(function () {
     })->name('admin.dashboard');
 
     Route::get('/admin/users', function () {
-        $response = Http::get('http://127.0.0.1:8000/api/admin/users');
-        $users = $response->json() ?? [];
+        $response = Http::withToken(session('api_token'))
+            ->get('http://127.0.0.1:8000/api/admin/users');
+        $users = $response->ok() ? $response->json() : [];
         return view('Admin.Pages.users', compact('users'));
     })->name('admin.users');
 
