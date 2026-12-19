@@ -6,14 +6,13 @@
 
 The member site and admin panel of **LinguEdu**, built with Laravel Blade. Members register for a language package,
 study lesson by lesson (video, theory, quiz), unlock the next level and take a certification exam. Admins manage
-users, packages, languages, lessons, quizzes and certificates. All data comes from the
-**[LinguEdu Server API](https://github.com/claraanjelitakd/linguedu-api)**.
+users, packages, languages, lessons, quizzes and certificates. Every page works on desktop and on phones. All data
+comes from the **[LinguEdu Server API](https://github.com/claraanjelitakd/linguedu-api)**.
 
 [![Laravel](https://img.shields.io/badge/Laravel-12_Blade-B4235C?style=for-the-badge&logo=laravel&logoColor=white)](#tech-stack)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-C2457E?style=for-the-badge&logo=tailwindcss&logoColor=white)](#tech-stack)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-CDN-C2457E?style=for-the-badge&logo=tailwindcss&logoColor=white)](#tech-stack)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-A0407E?style=for-the-badge&logo=bootstrap&logoColor=white)](#tech-stack)
 [![Chart.js](https://img.shields.io/badge/Chart.js-Dashboard-8E4FB8?style=for-the-badge&logo=chartdotjs&logoColor=white)](#admin-panel)
-[![Vite](https://img.shields.io/badge/Vite-7-7A4A8E?style=for-the-badge&logo=vite&logoColor=white)](#tech-stack)
 
 <img src="docs/screenshots/05-member-materi.png" alt="Member lesson page: Level 1 lessons Greetings and Introductions and Simple Present Tense at 100 percent, with the Level 2 tab unlocked." width="100%">
 
@@ -42,7 +41,7 @@ users, packages, languages, lessons, quizzes and certificates. All data comes fr
 
 Two short walkthroughs recorded from a local run of this front end against the API.
 
-### Member flow (40 s)
+### Member flow (46 s)
 
 A guest registers with a payment proof, the admin activates the account, the member studies a lesson, passes the
 quiz and sees the progress saved, and a member who finished Level 3 sees the exam result and the certificate.
@@ -51,7 +50,7 @@ quiz and sees the progress saved, and a member who finished Level 3 sees the exa
 
 Full-quality video: [docs/demo/linguedu-demo.mp4](docs/demo/linguedu-demo.mp4)
 
-### Admin panel (34 s)
+### Admin panel (47 s)
 
 The admin checks the dashboard, activates a member, adds a package, adds a Level 3 lesson with a video link, writes
 its theory, adds a quiz question with the answer key, reviews the certification questions and edits the certificate
@@ -73,9 +72,10 @@ everything the student and the admin see.
 ## Member site
 
 - **Landing page** with the three languages (English, Japanese, Korean) and the packages pulled live from the API
-- **Four-step registration**: choose package, choose language, fill in the account, pick a payment method (bank transfer, QRIS, DANA, OVO, GoPay) and upload the payment proof
-- **Login** that routes admins to the admin panel and members to their dashboard; members see a clear message while waiting for activation
-- **Dashboard** with the active course (language and package), current level and shortcuts
+- **Four-step registration**: choose package, choose language, fill in the account, pay by bank transfer or QRIS and upload the payment proof
+- **Login** that routes admins to the admin panel and members to their dashboard, plus a separate admin login page; members see a clear message while waiting for activation
+- **Dashboard** with the active course (language and package), a progress ring, current level, shortcuts and the learning path
+- **Navigation** as a sidebar on desktop and a bottom bar on phones
 - **Lessons by level** (Level 1 to 3): a progress bar per lesson, and locked tabs until every lesson in the previous level is complete
 - **Lesson flow** for each lesson: video (YouTube link or uploaded file), then structured theory (overview, why it matters, core concept, example, summary), then a multiple-choice quiz graded on submit with a pass mark of 60
 - **Progress report**: current level, quizzes completed, average score and the full quiz history
@@ -85,6 +85,7 @@ everything the student and the admin see.
 
 ## Admin panel
 
+- **Protected**: every admin page needs a signed-in admin; guests go to `/admin/login`, members to their own dashboard
 - **Dashboard**: members waiting for activation, total and new members, and Chart.js charts per package, per language and per course
 - **Users**: data table of every account with role, activation status and payment proof; activate or deactivate in one click, add, edit, delete
 - **Packages** and **Languages**: CRUD in modal forms
@@ -101,10 +102,9 @@ everything the student and the admin see.
 ## Screenshots
 
 All screenshots come from a local run of this front end against the
-[server API](https://github.com/claraanjelitakd/linguedu-api) and PostgreSQL 16, with demo data created
-through the app's own API (one English Basic course, five lessons, quizzes and a certification test).
-Stock photos and YouTube embeds could not load in the capture environment, so lesson cards show a plain gradient
-instead of the photo and the video player is not pictured.
+[server API](https://github.com/claraanjelitakd/linguedu-api), with demo data created through the app's own API
+(one English Basic course, five lessons, quizzes and a certification exam). This run used MySQL 8.4, with
+two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like PostgreSQL.
 
 ### Member
 
@@ -114,19 +114,25 @@ instead of the photo and the video player is not pictured.
 
 | Member dashboard | Lessons by level |
 |---|---|
-| <img src="docs/screenshots/04-member-dashboard.png" alt="Member dashboard greeting Nadia Putri with the active course English Basic and shortcut cards." width="100%"> | <img src="docs/screenshots/05-member-materi.png" alt="Level 1 lessons at 100 percent progress, Level 2 tab unlocked, Level 3 locked." width="100%"> |
+| <img src="docs/screenshots/04-member-dashboard.png" alt="Member dashboard greeting Nadia Putri with the active course English Basic, 60 percent progress, shortcuts and the learning path." width="100%"> | <img src="docs/screenshots/05-member-materi.png" alt="Level 1 lessons at 100 percent progress, Level 2 tab unlocked, Level 3 locked." width="100%"> |
 
 | Theory | Quiz |
 |---|---|
-| <img src="docs/screenshots/06-member-teori.png" alt="Theory page for Greetings and Introductions with overview, why it matters, core concept, example and summary." width="100%"> | <img src="docs/screenshots/07-member-kuis.png" alt="Multiple-choice quiz with two questions and a submit button." width="100%"> |
+| <img src="docs/screenshots/06-member-teori.png" alt="Theory page for Greetings and Introductions with overview, why it matters, core concept, example and summary." width="100%"> | <img src="docs/screenshots/07-member-kuis.png" alt="Multiple-choice quiz with two questions, one answered, a progress card and a submit button." width="100%"> |
 
 | Progress report | Login |
 |---|---|
-| <img src="docs/screenshots/08-member-laporan.png" alt="Progress report: Level 2 Intermediate, 2 of 3 quizzes passed, average score and quiz history table." width="100%"> | <img src="docs/screenshots/03-login.png" alt="Login form." width="100%"> |
+| <img src="docs/screenshots/08-member-laporan.png" alt="Progress report: Level 2 Intermediate, 2 of 3 quizzes passed, average score and quiz history table." width="100%"> | <img src="docs/screenshots/03-login.png" alt="Split-screen login with a brand panel and the login form." width="100%"> |
 
 | Certification exam (after submitting) | Certificate |
 |---|---|
 | <img src="docs/screenshots/09-member-ujian-sertifikasi.png" alt="Certification exam page showing the exam was already taken with score 100 and status Lulus." width="100%"> | <img src="docs/screenshots/10-member-sertifikat.png" alt="Certificate of achievement for Bima Ardiansyah, English Basic, score 100 out of 100." width="100%"> |
+
+### On a phone
+
+| Dashboard | Lessons |
+|---|---|
+| <img src="docs/screenshots/17-mobile-dashboard.png" alt="Member dashboard on a phone with the course card, progress and bottom navigation." width="100%"> | <img src="docs/screenshots/18-mobile-materi.png" alt="Lesson list on a phone with level tabs, lesson cards and bottom navigation." width="100%"> |
 
 ### Admin
 
@@ -147,10 +153,10 @@ instead of the photo and the video player is not pictured.
 | Layer | Technology |
 |---|---|
 | Framework | Laravel 12 (PHP 8.2), Blade templates, route closures in `routes/web.php` |
-| Styling | Tailwind CSS 4 through Vite on some layouts, the Tailwind CDN on others, Bootstrap 5.3 and Bootstrap Icons on admin pages |
+| Styling | One design system in `public/css/linguedu.css`, Tailwind CSS from its CDN with the brand theme, Bootstrap 5.3 on admin pages, Bootstrap Icons |
 | Scripts | axios, Fetch API, SweetAlert2, DataTables, Chart.js |
 | Certificate export | html2canvas + jsPDF |
-| Build | Vite 7 with `laravel-vite-plugin` |
+| Build | None needed to run the app; the Vite setup from the Laravel template is still in the repository but no live page uses it |
 | Data | [LinguEdu Server API](https://github.com/claraanjelitakd/linguedu-api) on `http://127.0.0.1:8000/api`, PostgreSQL shared with the server |
 
 ## Architecture (C4)
@@ -190,15 +196,16 @@ flowchart LR
 | Registration | `GET /register` | `GET /api/paket`, `GET /api/bahasa`, then `POST /api/registrasi` from the browser |
 | Login | `POST /login` | `POST /api/login`, then local `web` guard |
 | Member dashboard | `GET /member/dashboard` | database: latest `registrasi_kursus` with course, language, package |
-| Lessons | `GET /member/materi` | `GET /api/member/materi-list` + `registrasi_kursus.last_unlocked_level` |
+| Lessons | `GET /member/materi` | `GET /api/member/materi-list` (member token) + `registrasi_kursus.last_unlocked_level` |
 | Video | `GET /member/video/{slug}` | `GET /api/materi/{slug}` |
 | Theory | `GET /member/teori/{slug}` | `GET /api/teori/{slug}` |
-| Quiz | `GET /member/kuis/{slug}` | browser: `GET /api/kuis/{slug}`, `POST /api/kuis/{id}/submit` |
-| Progress report | `GET /member/laporan` | `GET /api/admin/hasil-tes?member=` |
-| Certification | `GET /member/sertifikasi`, `/member/sertifikasi/ujian` | browser: `GET /api/sertifikasi/soal`, `POST /api/sertifikasi/{kode}/submit` |
+| Quiz | `GET /member/kuis/{slug}` | browser, member token: `GET /api/kuis/{slug}`, `POST /api/kuis/{id}/submit` |
+| Progress report | `GET /member/laporan` | `GET /api/member/hasil-tes` (member token) |
+| Certification | `GET /member/sertifikasi`, `/member/sertifikasi/ujian` | browser, member token: `GET /api/sertifikasi/soal`, `POST /api/sertifikasi/{kode}/submit` |
 | Certificate | `GET /member/sertifikasi/sertifikat` | database: latest passed `hasil_sertifikasi` |
 | Profile | `GET /profile`, `PUT /profile/update` | local `users` table |
-| Admin pages | `/admin/dashboard`, `/admin/users`, `/admin/paket`, `/admin/bahasa`, `/admin/materi`, `/admin/teori`, `/admin/kuis`, `/admin/sertifikasi`, `/admin/sertifikat` | browser: the matching `/api/admin/...` endpoints |
+| Admin login | `GET /admin/login` | same `POST /login` as members |
+| Admin pages | `/admin/dashboard`, `/admin/users`, `/admin/paket`, `/admin/bahasa`, `/admin/materi`, `/admin/teori`, `/admin/kuis`, `/admin/sertifikasi`, `/admin/sertifikat` | browser, admin token: the matching `/api/admin/...` endpoints |
 
 The full endpoint list with raw JSON examples is in the
 [server README](https://github.com/claraanjelitakd/linguedu-api#api-reference).
@@ -208,7 +215,6 @@ The full endpoint list with raw JSON examples is in the
 ### Requirements
 
 - PHP 8.2+ with `pdo_pgsql`, Composer 2
-- Node.js 20+ and npm
 - The [LinguEdu Server API](https://github.com/claraanjelitakd/linguedu-api#getting-started) running on `http://127.0.0.1:8000` with its PostgreSQL database migrated and seeded
 
 ### Setup
@@ -221,24 +227,14 @@ composer install
 cp .env.example .env          # use the same DB_* values as the server
 php artisan key:generate
 
-npm install
-npm run dev                   # Vite on :5173, keep it running
-
-php artisan serve --port=8001 # in another terminal
+php artisan serve --port=8001
 ```
 
 Open `http://127.0.0.1:8001`. The API address `http://127.0.0.1:8000` is written directly in `routes/web.php` and
 in the page scripts, so the server must run on that port.
 
-Use `npm run dev` rather than `npm run build`: the theory and quiz pages load `resources/css/teori.css` and
-`resources/css/kuis.css`, which are not listed as Vite inputs, so a production build has no manifest entry for them.
-
-On Linux or macOS, if Vite stops with `Cannot find module '../lightningcss.linux-x64-gnu.node'`, the committed
-`package-lock.json` only has the Windows native binaries. Install the ones for your platform without changing the lock file:
-
-```bash
-npm i --no-save lightningcss-linux-x64-gnu @tailwindcss/oxide-linux-x64-gnu @rollup/rollup-linux-x64-gnu
-```
+No Node.js build is needed. Fonts, icons, Tailwind, Bootstrap and the scripts load from public CDNs, so the browser needs
+internet access.
 
 ## Demo accounts
 
@@ -246,41 +242,35 @@ Seeded by the server:
 
 | Role | Email | Password | Note |
 |---|---|---|---|
-| Admin | `admin@gmail.com` | `password123` | Opens the admin panel |
+| Admin | `admin@gmail.com` | `password123` | Opens the admin panel, from `/login` or `/admin/login` |
 | Member | `member@gmail.com` | `password123` | Must be activated first in **Admin > Users** |
 
 New members created through `/register` also need activation by the admin before they can log in.
 
 ## Testing and verification
 
-The repository has only the default Laravel example tests (`php artisan test`: 1 passed, 1 risky).
+- **Automated tests**: `php artisan test tests/Feature/AuthPagesTest.php`, 24 passed. They cover profile editing, the admin
+  login and access to all nine admin pages as guest, member and admin. The default `ExampleTest` needs the API running.
+- **Black box**: 60 scenarios in Chrome against the running API, all passing: registration, login, admin management,
+  lessons, quizzes, level unlocking, the exam, the certificate, access rules, and 17 pages at phone width (390 px).
+- The run used MySQL 8.4 with two PostgreSQL-only migrations adapted.
 
-For this documentation every page was opened in headless Chrome as a guest, a member partway through the course,
-a member who finished the course and the exam, and the admin, against the running API and PostgreSQL 16:
-
-- 23 pages checked: 21 return 200 and render with live data
-- `/admin/login` returns 500 and `/admin/dashboard` returns 500 on Linux; both are listed below
-- After a case-insensitive alias for `resources/views/Admin` (what Windows does by default), the admin dashboard renders, and that is the screenshot above
-
-The API behind these pages has its own Postman run (26 requests, 42 assertions, all passing); see the
+The API behind these pages has its own Postman run (30 requests, 48 assertions, all passing); see the
 [server README](https://github.com/claraanjelitakd/linguedu-api#testing).
 
 ## Known issues
 
-Found while running the app for this documentation. The code is unchanged; these are notes for a future fix.
+Found while running the app for this documentation. These are still open.
 
 | Area | Issue |
 |---|---|
-| Admin access | The `/admin/*` routes have no `auth` or role middleware, so anyone who knows the URL can open the admin pages. |
-| Admin login | `GET /admin/login` returns 500: the view posts to `route('admin.login.post')`, which is not defined. Admins log in through the normal `/login`. |
-| Linux deploy | Routes render `admin.dashboard` while the folder is `resources/views/Admin`. On a case-sensitive file system (Linux servers) this is "View [admin.dashboard] not found" (500), including the redirect right after an admin logs in. |
 | Configuration | The API base URL `http://127.0.0.1:8000` is hard-coded in `routes/web.php` and the page scripts instead of coming from `.env`. |
 | Shared database | Some pages query the server's tables directly (`registrasi_kursus`, `hasil_sertifikasi`), so the front end only works when it shares the server's database. |
 | Certificate | The certificate page uses fixed text ("PT Linguedu", "Direktur Program") and does not read the template the admin saves in **Certificate template**. |
-| Build | `resources/css/teori.css` and `resources/css/kuis.css` are loaded with `@vite` but are not in `vite.config.js` inputs, so `npm run build` breaks those two pages. |
-| Build | `package-lock.json` was generated on Windows and lacks the Linux/macOS native packages for lightningcss, Tailwind oxide and Rollup. |
+| Styling | Tailwind loads from its CDN, which Tailwind does not recommend for production. Compile it before a real deployment. |
+| Admin menu | The **Certificate template** page has no menu item; open it at `/admin/sertifikat`. |
+| Display | The exam result shows a raw timestamp instead of a formatted date. |
 | Repository | Stray files are committed: `er` and `er --allow-unrelated-histories` (terminal output from a git command), the `.vite/` cache, and `my-react-app/node_modules/` with a Windows `.node` binary. |
-| Setup | No `.env.example` was committed; one is added with this documentation. |
 
 ## Development process (Agile)
 
@@ -327,8 +317,9 @@ resources/
       dashboard.blade.php         admin dashboard with charts
       Pages/                      users, packages, languages, lessons, theory,
                                   quizzes, certification, certificate template
-  css/                            app.css (Tailwind 4), teori.css, kuis.css
-  js/                             app.js, authAdmin.js
+    partials/head.blade.php       shared fonts, icons and Tailwind theme
+public/css/linguedu.css           design system for every page
+tests/Feature/AuthPagesTest.php   profile and admin access tests
 public/images/                    static images
 docs/screenshots/                 screens used in this README
 docs/demo/                        member and admin walkthroughs (GIF and MP4)
