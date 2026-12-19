@@ -118,6 +118,16 @@
         </div>
     </section>
 
+    {{-- TELEPON KIKO --}}
+    <section class="call-hero mt-6 mb-0">
+        @include('partials.mascot', ['headset' => true])
+        <div>
+            <h2 class="text-xl">Kiko mau ngobrol!</h2>
+            <p class="text-sm">Latihan percakapan lewat telepon, sekitar dua menit.</p>
+            <a href="{{ route('dashboard.telepon') }}" class="le-btn le-btn--white le-btn--sm mt-3"><i class="bi bi-telephone-fill"></i> Telepon Kiko</a>
+        </div>
+    </section>
+
     {{-- FEATURE CARDS --}}
     <section class="mt-6 hidden md:grid gap-5 md:grid-cols-3">
         <div class="le-card le-card--hover le-card__body flex flex-col">

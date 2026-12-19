@@ -43,9 +43,10 @@
             {{-- SOAL --}}
             <div class="lg:col-span-2 order-2 lg:order-1">
                 <div class="space-y-4" id="daftar-soal-container">
-                    <div class="le-card text-center py-12">
-                        <div class="le-spinner" role="status"></div>
-                        <p class="mt-3 mb-0 text-slate-400">Menghubungi server...</p>
+                    <div class="le-card kiko-wait" role="status">
+                        @include('partials.mascot', ['class' => 'kiko--hop'])
+                        <p class="kiko-loader__label">MEMUAT SOAL...</p>
+                        <p class="kiko-fact" data-kiko-fact></p>
                     </div>
                 </div>
 

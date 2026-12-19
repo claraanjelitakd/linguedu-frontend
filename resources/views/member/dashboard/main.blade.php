@@ -16,6 +16,7 @@
     $memberNav = [
         ['route' => 'dashboard.index', 'icon' => 'bi-house-door', 'iconActive' => 'bi-house-door-fill', 'label' => 'Beranda', 'long' => 'Dashboard', 'match' => ['dashboard.index']],
         ['route' => 'dashboard.materi', 'icon' => 'bi-journal-bookmark', 'iconActive' => 'bi-journal-bookmark-fill', 'label' => 'Materi', 'long' => 'Materi Belajar', 'match' => ['dashboard.materi', 'member.teori', 'member.video', 'member.kuis.show']],
+        ['route' => 'dashboard.telepon', 'icon' => 'bi-telephone', 'iconActive' => 'bi-telephone-fill', 'label' => 'Telepon', 'long' => 'Telepon Kiko', 'match' => ['dashboard.telepon'], 'sidebarOnly' => true],
         ['route' => 'dashboard.laporan', 'icon' => 'bi-bar-chart-line', 'iconActive' => 'bi-bar-chart-line-fill', 'label' => 'Progress', 'long' => 'Laporan Progress', 'match' => ['dashboard.laporan']],
         ['route' => 'dashboard.sertifikasi', 'icon' => 'bi-patch-check', 'iconActive' => 'bi-patch-check-fill', 'label' => 'Sertifikasi', 'long' => 'Ujian Sertifikasi', 'match' => ['dashboard.sertifikasi', 'dashboard.sertifikasi.*']],
         ['route' => 'dashboard.profile', 'icon' => 'bi-person', 'iconActive' => 'bi-person-fill', 'label' => 'Profil', 'long' => 'Profil Saya', 'match' => ['dashboard.profile', 'profile.edit']],
@@ -105,6 +106,7 @@
         {{-- BOTTOM NAV (phones & tablets) --}}
         <nav class="le-bottomnav" aria-label="Navigasi bawah">
             @foreach ($memberNav as $item)
+                @continue($item['sidebarOnly'] ?? false)
                 @php $active = request()->routeIs(...$item['match']); @endphp
                 <a href="{{ route($item['route']) }}" class="{{ $active ? 'is-active' : '' }}">
                     <i class="bi {{ $active ? $item['iconActive'] : $item['icon'] }}"></i>
@@ -150,6 +152,7 @@
             });
         })();
     </script>
+    @include('partials.loader')
     @stack('scripts')
 </body>
 

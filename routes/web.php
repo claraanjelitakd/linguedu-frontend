@@ -209,6 +209,24 @@ Route::prefix('member')->middleware('auth')->group(function () {
         ]);
     })->name('dashboard.materi');
 
+    // Latihan telepon dengan Kiko, sesuai bahasa kursus yang diikuti
+    Route::get('/telepon', function () {
+        $bahasa = DB::table('registrasi_kursus as r')
+            ->join('kursus as k', 'r.id_course', '=', 'k.id_course')
+            ->join('bahasa as b', 'k.id_bahasa', '=', 'b.id')
+            ->where('r.id_member', Auth::id())
+            ->pluck('b.nama_bahasa')
+            ->implode(' ');
+
+        $semua = collect(config('percakapan'));
+        $courses = $semua->filter(fn ($item, $kunci) => Str::contains($bahasa, $kunci, true));
+
+        return view('member.dashboard.telepon', [
+            'courses' => $courses->values(),
+            'nama' => Str::before(trim(Auth::user()->name), ' '),
+        ]);
+    })->name('dashboard.telepon');
+
     Route::get('/laporan', function () {
         $userId = Auth::id();
 

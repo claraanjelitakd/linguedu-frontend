@@ -71,9 +71,10 @@
 
                 {{-- CONTAINER SOAL --}}
                 <div class="space-y-4" id="daftar-soal-container">
-                    <div class="le-card text-center py-14">
-                        <div class="le-spinner" role="status"></div>
-                        <p class="text-slate-500 font-semibold m-0">Menyiapkan lembar ujian...</p>
+                    <div class="le-card kiko-wait" role="status">
+                        @include('partials.mascot', ['class' => 'kiko--hop'])
+                        <p class="kiko-loader__label">MENYIAPKAN UJIAN...</p>
+                        <p class="kiko-fact" data-kiko-fact></p>
                     </div>
                 </div>
 

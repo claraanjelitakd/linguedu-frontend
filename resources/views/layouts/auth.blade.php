@@ -59,6 +59,7 @@
         </main>
     </div>
 
+    @include('partials.loader')
     @stack('scripts')
 </body>
 
