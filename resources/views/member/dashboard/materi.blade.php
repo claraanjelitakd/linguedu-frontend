@@ -142,7 +142,7 @@
                         didOpen: () => Swal.showLoading()
                     });
 
-                    fetch('{{ url("/api/member/level-up") }}', {
+                    fetch('http://127.0.0.1:8000/api/member/level-up', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
