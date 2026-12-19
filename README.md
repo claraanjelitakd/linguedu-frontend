@@ -26,20 +26,21 @@ comes from the **[LinguEdu Server API](https://github.com/claraanjelitakd/lingue
 4. [Admin panel](#admin-panel)
 5. [Use cases](#use-cases)
 6. [Screenshots](#screenshots)
-7. [Tech stack](#tech-stack)
-8. [Architecture (C4)](#architecture-c4)
-9. [Pages and the API calls behind them](#pages-and-the-api-calls-behind-them)
-10. [Getting started](#getting-started)
-11. [Demo accounts](#demo-accounts)
-12. [Testing and verification](#testing-and-verification)
-13. [Known issues](#known-issues)
-14. [Development process (Agile)](#development-process-agile)
-15. [Project structure](#project-structure)
-16. [Team and my role](#team-and-my-role)
+7. [Wireframe: planned landing page](#wireframe-planned-landing-page)
+8. [Tech stack](#tech-stack)
+9. [Architecture (C4)](#architecture-c4)
+10. [Pages and the API calls behind them](#pages-and-the-api-calls-behind-them)
+11. [Getting started](#getting-started)
+12. [Demo accounts](#demo-accounts)
+13. [Testing and verification](#testing-and-verification)
+14. [Known issues](#known-issues)
+15. [Development process (Agile)](#development-process-agile)
+16. [Project structure](#project-structure)
+17. [Team and my role](#team-and-my-role)
 
 ## Demo
 
-Two short walkthroughs recorded from a local run of this front end against the API.
+Three short walkthroughs recorded from a local run of this front end against the API.
 
 ### Member flow (46 s)
 
@@ -49,6 +50,15 @@ quiz and sees the progress saved, and a member who finished Level 3 sees the exa
 <img src="docs/demo/linguedu-demo.gif" alt="Animated walkthrough: landing page, four-step registration, admin dashboard and user activation, member dashboard, lessons by level, theory, quiz graded 100, updated progress, progress report, certification exam result and certificate." width="100%">
 
 Full-quality video: [docs/demo/linguedu-demo.mp4](docs/demo/linguedu-demo.mp4)
+
+### Kiko and phone practice (36 s)
+
+Kiko, the LinguEdu mascot, appears while a slow page loads, then calls the member for a short conversation. A wrong
+reply gets a hint and another try. The video has no sound, and one page was slowed down on purpose to show the loading screen.
+
+<img src="docs/demo/linguedu-kiko-demo.gif" alt="Animated walkthrough: dashboard with the Kiko card, loading screen with a language fact, incoming call, a four-turn English conversation with one wrong reply, and the result." width="100%">
+
+Full-quality video: [docs/demo/linguedu-kiko-demo.mp4](docs/demo/linguedu-kiko-demo.mp4)
 
 ### Admin panel (47 s)
 
@@ -78,6 +88,8 @@ everything the student and the admin see.
 - **Navigation** as a sidebar on desktop and a bottom bar on phones
 - **Lessons by level** (Level 1 to 3): a progress bar per lesson, and locked tabs until every lesson in the previous level is complete
 - **Lesson flow** for each lesson: video (YouTube link or uploaded file), then structured theory (overview, why it matters, core concept, example, summary), then a multiple-choice quiz graded on submit with a pass mark of 60
+- **Phone practice with Kiko**: scripted calls in the language of the member's course, answered by tapping or speaking; voice and speech recognition come from the browser
+- **Loading screen** with Kiko and a language fact when a page takes longer than 0.4 seconds
 - **Progress report**: current level, quizzes completed, average score and the full quiz history
 - **Certification exam** that opens after Level 3, one attempt, pass mark 70, with the score shown right away
 - **Certificate page** with the member's name, course, score and certificate number, ready to print or download as PDF
@@ -134,6 +146,10 @@ two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like
 |---|---|
 | <img src="docs/screenshots/17-mobile-dashboard.png" alt="Member dashboard on a phone with the course card, progress and bottom navigation." width="100%"> | <img src="docs/screenshots/18-mobile-materi.png" alt="Lesson list on a phone with level tabs, lesson cards and bottom navigation." width="100%"> |
 
+| Loading screen | Phone call with Kiko |
+|---|---|
+| <img src="docs/screenshots/19-mobile-loading.png" alt="Loading screen on a phone with Kiko, a purple and pink monkey, and a fact about Japanese letters." width="100%"> | <img src="docs/screenshots/20-mobile-call.png" alt="Phone call with Kiko asking for the member's name, with three replies to choose from." width="100%"> |
+
 ### Admin
 
 | Dashboard | Users |
@@ -147,6 +163,13 @@ two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like
 | Certificate template | Theory |
 |---|---|
 | <img src="docs/screenshots/15-admin-template-sertifikat.png" alt="Certificate template form with a live preview." width="100%"> | <img src="docs/screenshots/16-admin-teori.png" alt="Theory table with the lesson, course, level and overview." width="100%"> |
+
+## Wireframe: planned landing page
+
+Layout for the next version of the landing page, on desktop and phone. It is a plan; the current page is in
+[Screenshots](#screenshots). XP, streaks and badges in the dashed box are not built yet.
+
+<img src="docs/wireframes/landing.png" alt="Wireframe of the landing page for desktop and phone: menu, hero with Kiko, language choice, four learning steps, phone practice, progress and certificate, packages, questions, final call to action and footer, with notes." width="100%">
 
 ## Tech stack
 
@@ -200,6 +223,7 @@ flowchart LR
 | Video | `GET /member/video/{slug}` | `GET /api/materi/{slug}` |
 | Theory | `GET /member/teori/{slug}` | `GET /api/teori/{slug}` |
 | Quiz | `GET /member/kuis/{slug}` | browser, member token: `GET /api/kuis/{slug}`, `POST /api/kuis/{id}/submit` |
+| Phone practice | `GET /member/telepon` | `config/percakapan.php`; database: language of the member's course |
 | Progress report | `GET /member/laporan` | `GET /api/member/hasil-tes` (member token) |
 | Certification | `GET /member/sertifikasi`, `/member/sertifikasi/ujian` | browser, member token: `GET /api/sertifikasi/soal`, `POST /api/sertifikasi/{kode}/submit` |
 | Certificate | `GET /member/sertifikasi/sertifikat` | database: latest passed `hasil_sertifikasi` |
@@ -249,8 +273,8 @@ New members created through `/register` also need activation by the admin before
 
 ## Testing and verification
 
-- **Automated tests**: `php artisan test tests/Feature/AuthPagesTest.php`, 24 passed. They cover profile editing, the admin
-  login and access to all nine admin pages as guest, member and admin. The default `ExampleTest` needs the API running.
+- **Automated tests**: `php artisan test tests/Feature/AuthPagesTest.php tests/Feature/PhoneCallTest.php`, 27 passed. They cover profile editing, the admin
+  login, access to all nine admin pages as guest, member and admin, and the phone practice. The default `ExampleTest` needs the API running.
 - **Black box**: 60 scenarios in Chrome against the running API, all passing: registration, login, admin management,
   lessons, quizzes, level unlocking, the exam, the certificate, access rules, and 17 pages at phone width (390 px).
 - The run used MySQL 8.4 with two PostgreSQL-only migrations adapted.
@@ -269,6 +293,7 @@ Found while running the app for this documentation. These are still open.
 | Certificate | The certificate page uses fixed text ("PT Linguedu", "Direktur Program") and does not read the template the admin saves in **Certificate template**. |
 | Styling | Tailwind loads from its CDN, which Tailwind does not recommend for production. Compile it before a real deployment. |
 | Admin menu | The **Certificate template** page has no menu item; open it at `/admin/sertifikat`. |
+| Phone practice | Conversations are scripted, scores are not saved, and the Japanese and Korean lines have not been reviewed by a native speaker. |
 | Display | The exam result shows a raw timestamp instead of a formatted date. |
 | Repository | Stray files are committed: `er` and `er --allow-unrelated-histories` (terminal output from a git command), the `.vite/` cache, and `my-react-app/node_modules/` with a Windows `.node` binary. |
 
@@ -319,10 +344,14 @@ resources/
                                   quizzes, certification, certificate template
     partials/head.blade.php       shared fonts, icons and Tailwind theme
 public/css/linguedu.css           design system for every page
-tests/Feature/AuthPagesTest.php   profile and admin access tests
+public/css/mascot.css             Kiko, loading screen and call screen
+public/js/kiko.js, call.js        loading screen and phone practice
+config/percakapan.php             conversation scripts
+tests/Feature/                    profile, admin access and phone practice tests
 public/images/                    static images
 docs/screenshots/                 screens used in this README
-docs/demo/                        member and admin walkthroughs (GIF and MP4)
+docs/demo/                        member, Kiko and admin walkthroughs (GIF and MP4)
+docs/wireframes/                  planned landing page
 docs/diagrams/                    C4 and use case diagrams (SVG)
 ```
 
