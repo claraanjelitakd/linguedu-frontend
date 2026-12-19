@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AuthPagesTest extends TestCase
@@ -69,11 +70,39 @@ class AuthPagesTest extends TestCase
             ->assertSee('Email atau password salah.');
     }
 
-    public function test_admin_dashboard_renders(): void
+    public function test_admin_dashboard_renders_for_an_admin(): void
     {
-        $this->get('/admin/dashboard')->assertOk();
+        $response = $this->actingAs($this->userWithRole('admin'))->get('/admin/dashboard');
+
+        $response->assertOk();
 
         // Windows tidak membedakan huruf besar/kecil, Linux iya.
-        $this->assertSame('Admin.dashboard', $this->get('/admin/dashboard')->original->name());
+        $this->assertSame('Admin.dashboard', $response->original->name());
+    }
+
+    #[DataProvider('adminPages')]
+    public function test_guests_are_sent_to_the_admin_login(string $path): void
+    {
+        $this->get($path)->assertRedirect(route('admin.login'));
+    }
+
+    #[DataProvider('adminPages')]
+    public function test_members_cannot_open_admin_pages(string $path): void
+    {
+        $this->actingAs($this->userWithRole('member'))->get($path)
+            ->assertRedirect(route('dashboard.index'));
+    }
+
+    public static function adminPages(): array
+    {
+        $pages = ['dashboard', 'users', 'paket', 'bahasa', 'materi', 'kuis', 'sertifikasi', 'sertifikat', 'teori'];
+
+        return array_combine($pages, array_map(fn ($page) => ["/admin/{$page}"], $pages));
+    }
+
+    // Kolom role dibuat oleh migrasi API, jadi di sini cukup diisi di model.
+    private function userWithRole(string $role): User
+    {
+        return User::factory()->create()->forceFill(['role' => $role]);
     }
 }
