@@ -1,4 +1,5 @@
 <?php
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -395,21 +396,22 @@ Route::post('/frontend-update-session', function (Request $request) {
 // ======== ADMIN PAGES ========
 Route::view('/admin/login', 'auth.loginadmin')->name('admin.login');
 
-Route::get('/admin/dashboard', function () {
-    return view('Admin.dashboard');
-})->name('admin.dashboard');
+Route::middleware(EnsureUserIsAdmin::class)->group(function () {
+    Route::get('/admin/dashboard', function () {
+        return view('Admin.dashboard');
+    })->name('admin.dashboard');
 
-Route::get('/admin/users', function () {
-    $response = Http::get('http://127.0.0.1:8000/api/admin/users');
-    $users = $response->json() ?? [];
-    return view('Admin.Pages.users', compact('users'));
-})->name('admin.users');
+    Route::get('/admin/users', function () {
+        $response = Http::get('http://127.0.0.1:8000/api/admin/users');
+        $users = $response->json() ?? [];
+        return view('Admin.Pages.users', compact('users'));
+    })->name('admin.users');
 
-Route::view('/admin/paket', 'Admin.Pages.paket')->name('admin.paket');
-Route::view('/admin/bahasa', 'Admin.Pages.bahasa')->name('admin.bahasa');
-Route::view('/admin/materi', 'Admin.Pages.materi')->name('admin.materi');
-Route::view('/admin/kuis', 'Admin.Pages.kuis')->name('admin.kuis');
-Route::view('/admin/sertifikasi', 'Admin.Pages.sertifikasi')->name('admin.sertifikasi');
-Route::view('/admin/sertifikat', 'Admin.Pages.sertifikat')->name('admin.sertifikat');
-Route::view('/admin/teori', 'Admin.Pages.teori')->name('admin.teori');
-
+    Route::view('/admin/paket', 'Admin.Pages.paket')->name('admin.paket');
+    Route::view('/admin/bahasa', 'Admin.Pages.bahasa')->name('admin.bahasa');
+    Route::view('/admin/materi', 'Admin.Pages.materi')->name('admin.materi');
+    Route::view('/admin/kuis', 'Admin.Pages.kuis')->name('admin.kuis');
+    Route::view('/admin/sertifikasi', 'Admin.Pages.sertifikasi')->name('admin.sertifikasi');
+    Route::view('/admin/sertifikat', 'Admin.Pages.sertifikat')->name('admin.sertifikat');
+    Route::view('/admin/teori', 'Admin.Pages.teori')->name('admin.teori');
+});
