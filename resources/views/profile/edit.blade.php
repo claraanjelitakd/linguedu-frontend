@@ -6,23 +6,29 @@
 <div class="max-w-xl mx-auto bg-white rounded-xl shadow p-6">
     <h2 class="text-2xl font-bold mb-6">Edit Profil</h2>
 
-    <div id="alert" class="hidden mb-4 text-center text-sm"></div>
+    @if (session('success'))
+        <div class="mb-4 bg-green-100 text-green-700 px-4 py-3 rounded text-sm">{{ session('success') }}</div>
+    @endif
 
-    <form id="profileForm">
+    @if ($errors->any())
+        <div class="mb-4 bg-red-100 text-red-700 px-4 py-3 rounded text-sm">{{ $errors->first() }}</div>
+    @endif
+
+    <form id="profileForm" action="{{ route('profile.update') }}" method="POST">
         @csrf
-        <input type="hidden" id="user_id" value="{{ session('user')['id'] }}">
+        @method('PUT')
 
         <div class="mb-4">
             <label class="block mb-1 text-sm font-semibold">Nama</label>
-            <input id="name" type="text"
-                value="{{ session('user')['name'] }}"
+            <input id="name" name="name" type="text" required
+                value="{{ old('name', Auth::user()->name) }}"
                 class="w-full border rounded px-3 py-2">
         </div>
 
         <div class="mb-4">
             <label class="block mb-1 text-sm font-semibold">Email</label>
-            <input id="email" type="email"
-                value="{{ session('user')['email'] }}"
+            <input id="email" name="email" type="email" required
+                value="{{ old('email', Auth::user()->email) }}"
                 class="w-full border rounded px-3 py-2">
         </div>
 
@@ -32,34 +38,3 @@
     </form>
 </div>
 @endsection
-
-@push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-
-<script>
-const api = axios.create({
-    baseURL: "http://127.0.0.1:8000/api",
-    headers: {
-        Accept: "application/json"
-    }
-});
-
-document.getElementById("profileForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const name  = document.getElementById("name").value;
-    const email = document.getElementById("email").value;
-
-    try {
-        const res = await api.post("/profile", { name, email });
-
-        alert("✅ Profil berhasil diperbarui");
-        location.reload();
-
-    } catch (err) {
-        alert("❌ Gagal menyimpan profil");
-        console.error(err.response.data);
-    }
-});
-</script>
-@endpush
