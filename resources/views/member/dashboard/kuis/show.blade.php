@@ -81,12 +81,13 @@
         let idKuisSaatIni = null;
 
         const currentUserId = {{ auth()->id() ?? 'null' }};
+        const apiAuth = 'Bearer ' + @json(session('api_token'));
 
         document.addEventListener('DOMContentLoaded', function() {
             const slug = "{{ $slug }}";
             const apiUrl = `http://127.0.0.1:8000/api/kuis/${slug}`;
 
-            fetch(apiUrl)
+            fetch(apiUrl, { headers: { 'Accept': 'application/json', 'Authorization': apiAuth } })
                 .then(res => {
                     if(!res.ok) throw new Error("Kuis belum tersedia");
                     return res.json();
@@ -192,7 +193,6 @@
             });
 
             const payload = {
-                id_member: currentUserId,
                 answers: answers
             };
 
@@ -207,7 +207,8 @@
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'Authorization': apiAuth
                 },
                 body: JSON.stringify(payload)
             })
