@@ -74,6 +74,7 @@
         </div>
     </footer>
 
+    @include('partials.loader')
     @stack('scripts')
 </body>
 

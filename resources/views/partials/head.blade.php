@@ -25,3 +25,4 @@
     };
 </script>
 <link rel="stylesheet" href="{{ asset('css/linguedu.css') }}">
+<link rel="stylesheet" href="{{ asset('css/mascot.css') }}">
