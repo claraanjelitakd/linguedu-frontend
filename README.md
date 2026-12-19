@@ -26,7 +26,7 @@ comes from the **[LinguEdu Server API](https://github.com/claraanjelitakd/lingue
 4. [Admin panel](#admin-panel)
 5. [Use cases](#use-cases)
 6. [Screenshots](#screenshots)
-7. [Wireframe: planned landing page](#wireframe-planned-landing-page)
+7. [Landing page wireframe](#landing-page-wireframe)
 8. [Tech stack](#tech-stack)
 9. [Architecture (C4)](#architecture-c4)
 10. [Pages and the API calls behind them](#pages-and-the-api-calls-behind-them)
@@ -81,7 +81,7 @@ everything the student and the admin see.
 
 ## Member site
 
-- **Landing page** with the three languages (English, Japanese, Korean) and the packages pulled live from the API
+- **Landing page** with Kiko, the learning steps and the packages pulled live from the API; choosing a language or a package there carries over to registration, and the page still opens when the API is down
 - **Four-step registration**: choose package, choose language, fill in the account, pay by bank transfer or QRIS and upload the payment proof
 - **Login** that routes admins to the admin panel and members to their dashboard, plus a separate admin login page; members see a clear message while waiting for activation
 - **Dashboard** with the active course (language and package), a progress ring, current level, shortcuts and the learning path
@@ -122,7 +122,7 @@ two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like
 
 | Landing page | Registration (step 1 of 4) |
 |---|---|
-| <img src="docs/screenshots/01-home.png" alt="Landing page with hero, advantages, the three language programmes with flags and the three packages." width="100%"> | <img src="docs/screenshots/02-register.png" alt="Registration step 1: choose the Basic, Intermediate or Advanced package with prices." width="100%"> |
+| <img src="docs/screenshots/01-home.png" alt="Landing page with Kiko, three languages, four learning steps, the phone call, a sample certificate, packages and questions." width="100%"> | <img src="docs/screenshots/02-register.png" alt="Registration step 1: choose the Basic, Intermediate or Advanced package with prices." width="100%"> |
 
 | Member dashboard | Lessons by level |
 |---|---|
@@ -146,9 +146,9 @@ two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like
 |---|---|
 | <img src="docs/screenshots/17-mobile-dashboard.png" alt="Member dashboard on a phone with the course card, progress and bottom navigation." width="100%"> | <img src="docs/screenshots/18-mobile-materi.png" alt="Lesson list on a phone with level tabs, lesson cards and bottom navigation." width="100%"> |
 
-| Loading screen | Phone call with Kiko |
-|---|---|
-| <img src="docs/screenshots/19-mobile-loading.png" alt="Loading screen on a phone with Kiko, a purple and pink monkey, and a fact about Japanese letters." width="100%"> | <img src="docs/screenshots/20-mobile-call.png" alt="Phone call with Kiko asking for the member's name, with three replies to choose from." width="100%"> |
+| Landing page | Loading screen | Phone call with Kiko |
+|---|---|---|
+| <img src="docs/screenshots/21-mobile-home.png" alt="Landing page on a phone with Kiko, greetings in three languages and the start button." width="100%"> | <img src="docs/screenshots/19-mobile-loading.png" alt="Loading screen on a phone with Kiko, a purple and pink monkey, and a fact about Japanese letters." width="100%"> | <img src="docs/screenshots/20-mobile-call.png" alt="Phone call with Kiko asking for the member's name, with three replies to choose from." width="100%"> |
 
 ### Admin
 
@@ -164,10 +164,10 @@ two PostgreSQL-only migrations adapted and MySQL set to join text with `||` like
 |---|---|
 | <img src="docs/screenshots/15-admin-template-sertifikat.png" alt="Certificate template form with a live preview." width="100%"> | <img src="docs/screenshots/16-admin-teori.png" alt="Theory table with the lesson, course, level and overview." width="100%"> |
 
-## Wireframe: planned landing page
+## Landing page wireframe
 
-Layout for the next version of the landing page, on desktop and phone. It is a plan; the current page is in
-[Screenshots](#screenshots). XP, streaks and badges in the dashed box are not built yet.
+The layout behind the current landing page, on desktop and phone. XP, streaks and badges in the dashed box are planned
+and do not appear on the page.
 
 <img src="docs/wireframes/landing.png" alt="Wireframe of the landing page for desktop and phone: menu, hero with Kiko, language choice, four learning steps, phone practice, progress and certificate, packages, questions, final call to action and footer, with notes." width="100%">
 
@@ -273,8 +273,8 @@ New members created through `/register` also need activation by the admin before
 
 ## Testing and verification
 
-- **Automated tests**: `php artisan test tests/Feature/AuthPagesTest.php tests/Feature/PhoneCallTest.php`, 27 passed. They cover profile editing, the admin
-  login, access to all nine admin pages as guest, member and admin, and the phone practice. The default `ExampleTest` needs the API running.
+- **Automated tests**: `php artisan test tests/Feature/AuthPagesTest.php tests/Feature/PhoneCallTest.php tests/Feature/LandingPageTest.php`, 29 passed. They cover profile editing, the admin
+  login, access to all nine admin pages as guest, member and admin, the phone practice and the landing page.
 - **Black box**: 60 scenarios in Chrome against the running API, all passing: registration, login, admin management,
   lessons, quizzes, level unlocking, the exam, the certificate, access rules, and 17 pages at phone width (390 px).
 - The run used MySQL 8.4 with two PostgreSQL-only migrations adapted.
@@ -344,6 +344,7 @@ resources/
                                   quizzes, certification, certificate template
     partials/head.blade.php       shared fonts, icons and Tailwind theme
 public/css/linguedu.css           design system for every page
+public/css/landing.css            landing page and phone menu
 public/css/mascot.css             Kiko, loading screen and call screen
 public/js/kiko.js, call.js        loading screen and phone practice
 config/percakapan.php             conversation scripts
@@ -351,7 +352,7 @@ tests/Feature/                    profile, admin access and phone practice tests
 public/images/                    static images
 docs/screenshots/                 screens used in this README
 docs/demo/                        member, Kiko and admin walkthroughs (GIF and MP4)
-docs/wireframes/                  planned landing page
+docs/wireframes/                  landing page wireframe
 docs/diagrams/                    C4 and use case diagrams (SVG)
 ```
 
