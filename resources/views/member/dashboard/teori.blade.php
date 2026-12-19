@@ -1,10 +1,18 @@
 @extends('member.dashboard.main')
 
 @section('title', 'Teori Pembelajaran')
+@section('page_title', 'Teori')
 
-{{-- CSS khusus teori --}}
 @section('style')
-    @vite('resources/css/teori.css')
+    <style>
+        .toc-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #64748b; }
+        .toc-link:hover { background: #f5f7fb; color: #0f172a; }
+        .toc-link.active { background: #eef2ff; color: #4338ca; }
+        .teori-progress-bg { fill: none; stroke: #eef0f6; stroke-width: 3.2; }
+        .teori-progress-fill { fill: none; stroke: #4f46e5; stroke-width: 3.2; stroke-linecap: round; transition: stroke-dasharray .2s; }
+        .teori-progress-linear-fill { transition: width .2s; }
+        .teori-prose p { margin: 0; color: #475569; line-height: 1.8; }
+    </style>
 @endsection
 
 @section('content')
@@ -35,138 +43,115 @@
         $quizUrl = route('member.kuis.show', ['slug' => $slug]);
     @endphp
 
-    <div class="container py-5">
-        {{-- HEADER ISTIMEWA --}}
-        <div class="teori-header mb-5">
-            <div class="teori-header-content">
-                <div>
-                    <div class="teori-badge mb-3">📚 Pelajaran Baru</div>
-                    <h1 class="teori-title mb-2">{{ $title }}</h1>
-                    <p class="teori-subtitle mb-0">
-                        Materi pembelajaran interaktif untuk memahami konsep dengan lebih mendalam dan praktik langsung
-                    </p>
-                </div>
-                <div class="teori-header-buttons">
-                    <a href="{{ url()->previous() }}" class="btn btn-pastel-secondary">
-                        <span class="me-2">←</span> Kembali
-                    </a>
-                </div>
+    @include('member.dashboard.partials.lesson-steps', ['active' => 2, 'slug' => $slug])
+
+    {{-- HEADER --}}
+    <div class="le-hero mb-6">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <span class="le-badge le-badge--glass"><i class="bi bi-book"></i> Pelajaran Baru</span>
+                <h1 class="text-2xl md:text-3xl font-extrabold mt-3 mb-2">{{ $title }}</h1>
+                <p class="text-white/80 m-0 max-w-2xl">
+                    Materi pembelajaran interaktif untuk memahami konsep dengan lebih mendalam dan praktik langsung.
+                </p>
             </div>
-            <div class="teori-header-decoration"></div>
+            <a href="{{ url()->previous() }}" class="le-btn le-btn--white le-btn--sm self-start md:self-auto">
+                <i class="bi bi-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        {{-- MAIN CONTENT --}}
+        <div class="lg:col-span-2">
+            <article class="le-card le-card__body teori-prose">
+                <section id="overview" class="pb-7">
+                    <h2 class="flex items-center gap-3 text-lg font-extrabold mb-3">
+                        <span class="le-stat__icon le-tint-brand" style="width:36px;height:36px;font-size:16px"><i class="bi bi-stars"></i></span> 1. Overview
+                    </h2>
+                    <p>{!! nl2br(e($overview)) !!}</p>
+                </section>
+
+                <section id="why" class="py-7 border-t border-slate-100">
+                    <h2 class="flex items-center gap-3 text-lg font-extrabold mb-3">
+                        <span class="le-stat__icon le-tint-rose" style="width:36px;height:36px;font-size:16px"><i class="bi bi-rocket-takeoff"></i></span> 2. Kenapa Penting?
+                    </h2>
+                    <ul class="space-y-2 list-none p-0 m-0">
+                        @foreach (preg_split('/\r\n|\r|\n/', $kenapaPenting) as $item)
+                            @if (trim($item) !== '')
+                                <li class="flex gap-3 text-slate-600"><i class="bi bi-check2-circle text-brand-500 mt-0.5"></i><span>{!! e(ltrim($item, '• ')) !!}</span></li>
+                            @endif
+                        @endforeach
+                    </ul>
+                </section>
+
+                <section id="concepts" class="py-7 border-t border-slate-100">
+                    <h2 class="flex items-center gap-3 text-lg font-extrabold mb-3">
+                        <span class="le-stat__icon le-tint-amber" style="width:36px;height:36px;font-size:16px"><i class="bi bi-lightbulb"></i></span> 3. Konsep Dasar
+                    </h2>
+                    <ol class="space-y-2 list-decimal pl-5 m-0 text-slate-600">
+                        @foreach (preg_split('/\r\n|\r|\n/', $konsepDasar) as $item)
+                            @if (trim($item) !== '')
+                                <li>{!! e($item) !!}</li>
+                            @endif
+                        @endforeach
+                    </ol>
+                </section>
+
+                <section id="examples" class="py-7 border-t border-slate-100">
+                    <h2 class="flex items-center gap-3 text-lg font-extrabold mb-3">
+                        <span class="le-stat__icon le-tint-teal" style="width:36px;height:36px;font-size:16px"><i class="bi bi-chat-square-quote"></i></span> 4. Contoh Praktik
+                    </h2>
+                    <pre class="m-0 rounded-xl bg-slate-900 text-slate-100 p-4 text-sm overflow-x-auto whitespace-pre-wrap"><code>{{ $contohPraktik }}</code></pre>
+                </section>
+
+                <section id="summary" class="pt-7 border-t border-slate-100">
+                    <h2 class="flex items-center gap-3 text-lg font-extrabold mb-3">
+                        <span class="le-stat__icon le-tint-violet" style="width:36px;height:36px;font-size:16px"><i class="bi bi-bookmark-star"></i></span> 5. Ringkasan
+                    </h2>
+                    <p>{!! nl2br(e($ringkasan)) !!}</p>
+
+                    {{-- CALL TO ACTION --}}
+                    <div class="mt-7 rounded-2xl bg-brand-50 border border-brand-100 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                        <div>
+                            <p class="font-extrabold text-slate-900 m-0">Sudah paham materinya?</p>
+                            <p class="text-sm text-slate-500 m-0">Uji pemahamanmu dengan kuis singkat.</p>
+                        </div>
+                        <a href="{{ $quizUrl }}" class="le-btn le-btn--primary le-btn--lg">
+                            Mulai Kuis Sekarang <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </section>
+            </article>
         </div>
 
-        <div class="row g-4">
-            {{-- MAIN CONTENT (KIRI) --}}
-            <div class="col-lg-8">
-                <div class="card shadow-sm mb-4 teori-card">
-                    <div class="card-body">
-                        {{-- Section 1 --}}
-                        <section id="overview" class="mb-5">
-                            <h5 class="teori-heading">✨ 1. Overview</h5>
-                            <p class="teori-paragraph">
-                                {!! nl2br(e($overview)) !!}
-                            </p>
-                        </section>
-                        <hr>
-
-                        {{-- Section 2 --}}
-                        <section id="why" class="mb-5 pt-3">
-                            <h5 class="teori-heading">🚀 2. Kenapa Penting?</h5>
-                            <ul class="teori-list">
-                                @foreach (preg_split('/\r\n|\r|\n/', $kenapaPenting) as $item)
-                                    @if (trim($item) !== '')
-                                        <li>{!! e(ltrim($item, '• ')) !!}</li>
-                                    @endif
-                                @endforeach
-                            </ul>
-                        </section>
-                        <hr>
-
-                        {{-- Section 3 --}}
-                        <section id="concepts" class="mb-5 pt-3">
-                            <h5 class="teori-heading">💡 3. Konsep Dasar</h5>
-                            <ol class="teori-list">
-                                @foreach (preg_split('/\r\n|\r|\n/', $konsepDasar) as $item)
-                                    @if (trim($item) !== '')
-                                        <li>{!! e($item) !!}</li>
-                                    @endif
-                                @endforeach
-                            </ol>
-                        </section>
-                        <hr>
-
-                        {{-- Section 4 --}}
-                        <section id="examples" class="mb-5 pt-3">
-                            <h5 class="teori-heading">🔧 4. Contoh Praktik</h5>
-                            <p class="teori-paragraph">Contoh kode:</p>
-                            <div class="teori-code-block">
-                                <pre class="teori-code"><code>{{ $contohPraktik }}</code></pre>
-                            </div>
-                        </section>
-                        <hr>
-
-                        {{-- Section 5 --}}
-                        <section id="summary" class="pt-3">
-                            <h5 class="teori-heading">✨ Ringkasan</h5>
-                            <p class="teori-paragraph">
-                                {!! nl2br(e($ringkasan)) !!}
-                            </p>
-
-                            {{-- CALL TO ACTION DI BAWAH --}}
-                            <div class="mt-5 p-4 bg-light rounded-3 text-center border">
-                                <h6 class="fw-bold mb-3">Sudah paham materinya?</h6>
-                                <a href="{{ $quizUrl }}" class="btn btn-pastel-primary btn-lg px-5">
-                                    Mulai Kuis Sekarang 🎯
-                                </a>
-                            </div>
-                        </section>
-                    </div>
+        {{-- SIDEBAR --}}
+        <div>
+            <div class="lg:sticky lg:top-24 space-y-4">
+                <div class="le-card le-card__body">
+                    <p class="le-eyebrow m-0 mb-3">Daftar Isi</p>
+                    <nav class="flex flex-col gap-1">
+                        <a class="toc-link active" href="#overview"><i class="bi bi-1-circle"></i> Overview</a>
+                        <a class="toc-link" href="#why"><i class="bi bi-2-circle"></i> Kenapa Penting?</a>
+                        <a class="toc-link" href="#concepts"><i class="bi bi-3-circle"></i> Konsep Dasar</a>
+                        <a class="toc-link" href="#examples"><i class="bi bi-4-circle"></i> Contoh Praktik</a>
+                        <a class="toc-link" href="#summary"><i class="bi bi-5-circle"></i> Ringkasan</a>
+                    </nav>
                 </div>
-            </div>
 
-            {{-- SIDEBAR (KANAN) - FLOATING --}}
-            <div class="col-lg-4">
-                <div class="sticky-sidebar">
-                    {{-- CARD 1: DAFTAR ISI --}}
-                    <div class="card mb-3 shadow-sm teori-toc-card border-0">
-                        <div class="card-body p-4">
-                            <h6 class="toc-title mb-3">📖 Daftar Isi</h6>
-                            <nav class="nav flex-column toc-nav">
-                                <a class="toc-link active" href="#overview">1. Overview</a>
-                                <a class="toc-link" href="#why">2. Kenapa Penting?</a>
-                                <a class="toc-link" href="#concepts">3. Konsep Dasar</a>
-                                <a class="toc-link" href="#examples">4. Contoh Praktik</a>
-                                <a class="toc-link" href="#summary">5. Ringkasan</a>
-                            </nav>
+                <div class="le-card le-card__body hidden lg:block">
+                    <p class="le-eyebrow m-0 mb-4">Progress Membaca</p>
+                    <div class="flex items-center gap-4">
+                        <div class="relative w-20 h-20 flex-none">
+                            <svg viewBox="0 0 36 36" class="w-full h-full">
+                                <path class="teori-progress-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                                <path class="teori-progress-fill" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" style="stroke-dasharray: 0, 100;"></path>
+                            </svg>
+                            <span class="absolute inset-0 grid place-items-center text-sm font-extrabold text-slate-900" id="read-percent">0%</span>
                         </div>
-                    </div>
-
-                    {{-- CARD 2: PROGRESS BELAJAR --}}
-                    <div class="card shadow-sm teori-progress-card border-0">
-                        <div class="card-body p-4">
-                            <h6 class="mb-3 fw-bold text-muted small text-uppercase" style="letter-spacing: 1px;">
-                                Progress Belajar
-                            </h6>
-
-                            <div class="teori-progress-container mb-2">
-                                <div class="teori-progress-text">
-                                    <span class="teori-progress-value" id="read-percent">0%</span>
-                                </div>
-                                <svg class="teori-progress-circle" viewBox="0 0 36 36">
-                                    <path class="teori-progress-bg"
-                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831">
-                                    </path>
-                                    <path class="teori-progress-fill"
-                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                        style="stroke-dasharray: 0, 100;"></path>
-                                </svg>
-                            </div>
-
-                            <div class="teori-progress-linear-track mb-3">
-                                <div class="teori-progress-linear-fill" style="width: 0%"></div>
-                            </div>
-
-                            <p class="small text-muted mb-0">Scroll untuk membaca</p>
+                        <div class="flex-1">
+                            <div class="le-progress"><span class="teori-progress-linear-fill" style="width: 0%"></span></div>
+                            <p class="text-xs text-slate-500 mt-2 mb-0">Scroll untuk membaca</p>
                         </div>
                     </div>
                 </div>

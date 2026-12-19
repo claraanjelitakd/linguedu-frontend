@@ -3,11 +3,13 @@
 @section('title', 'Manajemen Uji Sertifikasi')
 
 @section('content')
-    <div class="container py-5">
-        <h2 class="fw-bold mb-2">🏅 Manajemen Uji Sertifikasi</h2>
-        <p class="text-muted mb-4">
-            Kelola soal uji sertifikasi per <strong>Paket + Bahasa</strong>.
-        </p>
+    <div class="le-admin-page">
+        <div class="le-page-head">
+            <div>
+                <h1>Manajemen Uji Sertifikasi</h1>
+                <p>Kelola soal uji sertifikasi per <strong>Paket + Bahasa</strong>.</p>
+            </div>
+        </div>
 
         {{-- FILTER ATAS: PAKET / BAHASA --}}
         <div class="card mb-4">
@@ -46,7 +48,7 @@
                 </small>
             </div>
             <button class="btn btn-primary" id="btnAddSoal" disabled>
-                + Tambah Soal Sertifikasi
+                <i class="bi bi-plus-lg"></i> Tambah Soal Sertifikasi
             </button>
         </div>
 

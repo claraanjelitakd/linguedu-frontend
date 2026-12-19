@@ -1,12 +1,10 @@
 @extends('member.dashboard.main')
 
 @section('title', 'Sertifikat Kelulusan')
+@section('page_title', 'Sertifikat')
 
 @section('style')
     <style>
-        .cert-wrapper {
-            background: radial-gradient(circle at top, #e0f2fe 0, #f8fafc 45%, #f1f5f9 100%);
-        }
 
         .cert-card {
             background: #ffffff;
@@ -24,7 +22,7 @@
             inset: 0;
             border-radius: 28px;
             padding: 2px;
-            background: linear-gradient(135deg, #2563eb, #22c55e, #06b6d4);
+            background: linear-gradient(135deg, #4f46e5, #8b5cf6, #f59e0b);
             -webkit-mask:
                 linear-gradient(#000 0 0) content-box,
                 linear-gradient(#000 0 0);
@@ -71,8 +69,21 @@
                 background: #ffffff !important;
             }
 
-            .no-print {
+            .no-print,
+            .le-sidebar,
+            .le-topbar,
+            .le-bottomnav,
+            .le-overlay,
+            footer {
                 display: none !important;
+            }
+
+            .le-main {
+                margin-left: 0 !important;
+            }
+
+            .le-content {
+                padding: 0 !important;
             }
 
             .cert-wrapper {
@@ -88,20 +99,17 @@
 @endsection
 
 @section('content')
-    <div class="cert-wrapper min-h-[80vh] py-10">
-        <div class="max-w-5xl mx-auto px-4">
+    <div class="cert-wrapper">
+        <div class="max-w-5xl mx-auto">
 
             {{-- HEADER + TOMBOL DOWNLOAD --}}
-            <div class="flex items-center justify-between mb-6 no-print">
+            <div class="le-page-head no-print">
                 <div>
-                    <h1 class="text-xl font-semibold text-slate-800">Sertifikat Kelulusan</h1>
-                    <p class="text-sm text-slate-500">
-                        Simpan sertifikat ini sebagai bukti kelulusan ujian sertifikasi LinguEdu.
-                    </p>
+                    <h1>Sertifikat Kelulusan</h1>
+                    <p>Simpan sertifikat ini sebagai bukti kelulusan ujian sertifikasi LinguEdu.</p>
                 </div>
 
-                <button onclick="window.print()"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-indigo-500 text-indigo-600 bg-white text-sm font-semibold shadow-sm hover:bg-indigo-50">
+                <button onclick="window.print()" class="le-btn le-btn--primary">
                     <i class="bi bi-download"></i>
                     <span>Download / Cetak PDF</span>
                 </button>
@@ -118,7 +126,7 @@
                                 <i class="bi bi-patch-check-fill text-3xl"></i>
                             </div>
                             <div>
-                                <div class="cert-label text-sky-600 font-semibold mb-1">
+                                <div class="cert-label text-brand-600 font-semibold mb-1">
                                     Certificate of Achievement
                                 </div>
                                 <h2 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900">
@@ -205,8 +213,7 @@
 
             {{-- KEMBALI KE SERTIFIKASI (HANYA DI LAYAR) --}}
             <div class="no-print mt-6 text-center">
-                <a href="{{ route('dashboard.sertifikasi') }}"
-                   class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
+                <a href="{{ route('dashboard.sertifikasi') }}" class="le-btn le-btn--ghost">
                     <i class="bi bi-arrow-left"></i>
                     <span>Kembali ke Halaman Sertifikasi</span>
                 </a>

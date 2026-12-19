@@ -1,46 +1,50 @@
-@extends('layouts.auth') {{-- Sesuaikan dengan layout kamu --}}
+@extends('layouts.auth')
 @section('title', 'Login - LinguEdu')
 
 @section('content')
-    <div class="min-h-screen flex items-center justify-center bg-blue-50 py-16 px-4">
-        <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md">
-            <h1 class="text-3xl font-bold text-center text-gray-900 mb-2">Login LinguEdu</h1>
-            <p class="text-center text-gray-500 mb-8">Silakan masuk untuk mulai belajar.</p>
+    <div>
+        <p class="le-eyebrow m-0">Selamat datang kembali</p>
+        <h1 class="text-3xl font-extrabold text-slate-900 mt-2 mb-1">Masuk ke LinguEdu</h1>
+        <p class="text-slate-500 m-0">Silakan masuk untuk melanjutkan belajar.</p>
 
-            {{-- Tampilkan Error jika Login Gagal --}}
-            @if ($errors->any())
-                <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative">
-                    <strong class="font-bold">Oops!</strong>
-                    <span class="block sm:inline">{{ $errors->first() }}</span>
-                </div>
-            @endif
-
-            {{-- Form Login Murni Laravel --}}
-            <form action="{{ route('login.perform') }}" method="POST">
-                @csrf
-
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" name="email" placeholder="adminlinguedu@gmail.com" required
-                        value="{{ old('email') }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
-
-                <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                    <input type="password" name="password" placeholder="••••••••" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                </div>
-
-                <button type="submit"
-                    class="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition transform hover:scale-[1.02]">
-                    Masuk Sekarang
-                </button>
-            </form>
-
-            <div class="mt-6 text-center text-sm text-gray-500">
-                Belum punya akun? <a href="{{ route('register.simulasi') }}" class="text-blue-600 font-semibold hover:underline">Daftar disini</a>
+        {{-- Tampilkan Error jika Login Gagal --}}
+        @if ($errors->any())
+            <div class="le-alert le-alert--danger mt-6">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <div><strong>Oops!</strong> {{ $errors->first() }}</div>
             </div>
+        @endif
+
+        {{-- Form Login Murni Laravel --}}
+        <form action="{{ route('login.perform') }}" method="POST" class="mt-8">
+            @csrf
+
+            <div class="le-field">
+                <label class="le-label" for="email">Email</label>
+                <div class="le-input-group">
+                    <i class="bi bi-envelope"></i>
+                    <input id="email" type="email" name="email" placeholder="nama@email.com" required
+                        value="{{ old('email') }}" class="le-input" autocomplete="email">
+                </div>
+            </div>
+
+            <div class="le-field">
+                <label class="le-label" for="password">Password</label>
+                <div class="le-input-group">
+                    <i class="bi bi-lock"></i>
+                    <input id="password" type="password" name="password" placeholder="••••••••" required
+                        class="le-input" autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" class="le-btn le-btn--primary le-btn--lg le-btn--block mt-2">
+                Masuk Sekarang <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="mt-8 text-center text-sm text-slate-500">
+            Belum punya akun?
+            <a href="{{ route('register.simulasi') }}" class="font-bold text-brand-600 hover:text-brand-700">Daftar di sini</a>
         </div>
     </div>
 @endsection

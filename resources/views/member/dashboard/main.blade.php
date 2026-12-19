@@ -1,176 +1,156 @@
 <!DOCTYPE html>
 <html lang="id">
 
-<style>
-    nav a,
-    #profileMenu a,
-    #mobileMenu a {
-        text-decoration: none !important;
-    }
-
-    .dropdown-menu {
-        border-radius: 14px;
-        padding: 10px;
-        animation: fadeIn 0.2s ease;
-    }
-
-    .dropdown-item {
-        border-radius: 8px;
-        padding: 8px 14px;
-    }
-
-    .dropdown-item:hover {
-        background: #f3f4f6;
-    }
-
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(-5px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-</style>
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'LinguEdu Dashboard')</title>
-    @vite('resources/css/app.css')
+    @include('partials.head')
     @yield('style')
-    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="bg-gray-50 text-gray-800 font-sans flex flex-col min-h-screen">
+@php
+    $userName = Auth::check() ? Auth::user()->name : 'Tamu';
+    $userRole = Auth::check() ? ucfirst(Auth::user()->role ?? 'member') : 'Tamu';
+    $avatarUrl = 'https://ui-avatars.com/api/?name=' . urlencode($userName) . '&background=e0e7ff&color=4338ca&bold=true';
 
-    @php
-        $userName = Auth::check() ? Auth::user()->name : 'Tamu';
-    @endphp
+    $memberNav = [
+        ['route' => 'dashboard.index', 'icon' => 'bi-house-door', 'iconActive' => 'bi-house-door-fill', 'label' => 'Beranda', 'long' => 'Dashboard', 'match' => ['dashboard.index']],
+        ['route' => 'dashboard.materi', 'icon' => 'bi-journal-bookmark', 'iconActive' => 'bi-journal-bookmark-fill', 'label' => 'Materi', 'long' => 'Materi Belajar', 'match' => ['dashboard.materi', 'member.teori', 'member.video', 'member.kuis.show']],
+        ['route' => 'dashboard.laporan', 'icon' => 'bi-bar-chart-line', 'iconActive' => 'bi-bar-chart-line-fill', 'label' => 'Progress', 'long' => 'Laporan Progress', 'match' => ['dashboard.laporan']],
+        ['route' => 'dashboard.sertifikasi', 'icon' => 'bi-patch-check', 'iconActive' => 'bi-patch-check-fill', 'label' => 'Sertifikasi', 'long' => 'Ujian Sertifikasi', 'match' => ['dashboard.sertifikasi', 'dashboard.sertifikasi.*']],
+        ['route' => 'dashboard.profile', 'icon' => 'bi-person', 'iconActive' => 'bi-person-fill', 'label' => 'Profil', 'long' => 'Profil Saya', 'match' => ['dashboard.profile', 'profile.edit']],
+    ];
+@endphp
 
-    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-gray-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+<body class="le-body">
+    <div class="le-shell">
 
-            <div class="flex items-center gap-2">
-                <div class="p-2 bg-gradient-to-tr from-indigo-500 to-blue-400 rounded-xl">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white" class="w-5 h-5">
-                        <path
-                            d="M12 2a10 10 0 100 20 10 10 0 000-20zm.75 5v5.25l3.25 1.94-.75 1.22L11 13V7h1.75z" />
-                    </svg>
-                </div>
-                <h1 class="text-xl font-bold text-gray-900 tracking-tight">LinguEdu</h1>
-            </div>
+        {{-- SIDEBAR (desktop; slides in on phones) --}}
+        <aside id="sidebar" class="le-sidebar" aria-label="Navigasi utama">
+            <a href="{{ route('dashboard.index') }}" class="le-brand">
+                <span class="le-brand__logo"><i class="bi bi-translate"></i></span>
+                <span>
+                    <span class="le-brand__name block">LinguEdu</span>
+                    <span class="le-brand__tag">LEARNING PLATFORM</span>
+                </span>
+            </a>
 
-            <nav class="hidden md:flex items-center gap-8 text-[15px] font-medium">
-                <a href="{{ route('dashboard.index') }}"
-                    class="transition {{ request()->routeIs('dashboard.index') ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-700 hover:text-indigo-600' }}">
-                    Dashboard
-                </a>
-                <a href="{{ route('dashboard.materi') }}"
-                    class="transition {{ request()->routeIs('dashboard.materi') ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-700 hover:text-indigo-600' }}">
-                    Materi
-                </a>
-                <a href="{{ route('dashboard.laporan') }}"
-                    class="transition {{ request()->routeIs('dashboard.laporan') ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-700 hover:text-indigo-600' }}">
-                    Progress
-                </a>
-                <a href="{{ route('dashboard.sertifikasi') }}"
-                    class="transition {{ request()->routeIs('dashboard.sertifikasi') ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-gray-700 hover:text-indigo-600' }}">
-                    Sertifikasi
-                </a>
+            <nav class="le-nav">
+                <span class="le-nav__label">Menu</span>
+                @foreach ($memberNav as $item)
+                    @php $active = request()->routeIs(...$item['match']); @endphp
+                    <a href="{{ route($item['route']) }}" class="le-nav__link {{ $active ? 'is-active' : '' }}">
+                        <i class="bi {{ $active ? $item['iconActive'] : $item['icon'] }}"></i> {{ $item['long'] }}
+                    </a>
+                @endforeach
             </nav>
 
-            <div class="hidden md:block relative">
-                <button id="profileBtn"
-                    class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg transition font-semibold">
-                    <img src="https://ui-avatars.com/api/?name={{ urlencode($userName) }}"
-                        class="w-7 h-7 rounded-full">
-                    <span>{{ $userName }}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-
-                <div id="profileMenu"
-                    class="hidden absolute right-0 mt-2 w-44 bg-white border border-gray-200 rounded-lg shadow-md py-2">
-                    <a href="{{ route('dashboard.profile') }}"
-                        class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
-                        Profile
-                    </a>
-
-                    <a href="{{ route('logout.simulasi') }}"
-                        class="block px-4 py-2 text-red-600 font-semibold hover:bg-gray-100">
-                        LogOut
-                    </a>
+            <div class="le-sidebar__foot">
+                <div class="le-sidebar__promo">
+                    <p class="text-sm font-bold">Konsisten itu kunci 🔥</p>
+                    <p class="text-xs opacity-80 mt-1">Selesaikan satu materi hari ini untuk menjaga progresmu.</p>
+                    <a href="{{ route('dashboard.materi') }}" class="le-btn le-btn--white le-btn--sm mt-3">Lanjut belajar</a>
                 </div>
+                <a href="{{ route('logout.simulasi') }}" class="le-nav__link le-nav__link--danger">
+                    <i class="bi bi-box-arrow-right"></i> Keluar
+                </a>
             </div>
+        </aside>
+        <div id="sidebarOverlay" class="le-overlay"></div>
 
-            <button id="menuBtn" class="md:hidden text-gray-700 focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M4 6h16M4 12h16m0 6H4" />
-                </svg>
-            </button>
+        <div class="le-main">
+            {{-- TOP BAR --}}
+            <header class="le-topbar">
+                <button id="menuBtn" type="button" class="le-icon-btn le-only-mobile" aria-label="Buka menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="le-topbar__title">@yield('page_title', 'LinguEdu')</h1>
+                <div class="le-topbar__spacer"></div>
+
+                <a href="{{ route('dashboard.materi') }}" class="le-icon-btn le-only-desktop" title="Materi">
+                    <i class="bi bi-search"></i>
+                </a>
+
+                <div class="le-user">
+                    <button id="profileBtn" type="button" class="le-user__btn" aria-haspopup="menu">
+                        <img src="{{ $avatarUrl }}" alt="">
+                        <span class="le-user__meta le-only-desktop">
+                            <span class="le-user__name block">{{ $userName }}</span>
+                            <span class="le-user__role">{{ $userRole }}</span>
+                        </span>
+                        <i class="bi bi-chevron-down text-xs text-slate-400 le-only-desktop"></i>
+                    </button>
+
+                    <div id="profileMenu" class="le-menu hidden" role="menu">
+                        <div class="px-3 py-2 border-b border-slate-100 mb-1">
+                            <p class="text-sm font-bold text-slate-900 m-0">{{ $userName }}</p>
+                            <p class="text-xs text-slate-500 m-0">{{ Auth::user()->email ?? '' }}</p>
+                        </div>
+                        <a href="{{ route('dashboard.profile') }}"><i class="bi bi-person"></i> Profil Saya</a>
+                        <a href="{{ route('profile.edit') }}"><i class="bi bi-pencil-square"></i> Edit Profil</a>
+                        <a href="{{ route('logout.simulasi') }}" class="is-danger"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+                    </div>
+                </div>
+            </header>
+
+            <main class="le-content le-fade-in">
+                @yield('content')
+            </main>
+
+            <footer class="le-only-desktop text-center text-xs text-slate-400 pb-6">
+                © {{ date('Y') }} <span class="font-semibold text-brand-600">LinguEdu</span> · Belajar bahasa, raih sertifikat.
+            </footer>
         </div>
 
-        <div id="mobileMenu" class="hidden flex-col bg-white border-t border-gray-200 shadow-sm md:hidden">
-            <a href="{{ route('dashboard.index') }}"
-                class="py-2 px-6">Dashboard</a>
-            <a href="{{ route('dashboard.materi') }}"
-                class="py-2 px-6">Materi</a>
-            <a href="{{ route('dashboard.laporan') }}"
-                class="py-2 px-6">Progress</a>
-            <a href="{{ route('dashboard.sertifikasi') }}"
-                class="py-2 px-6">Sertifikasi</a>
-
-            <div class="border-t border-gray-100"></div>
-
-            <a href="{{ route('dashboard.profile') }}" class="py-2 px-6 text-gray-700">
-                ✏️ Edit Profil
-            </a>
-
-            <a href="{{ route('logout.simulasi') }}"
-                class="py-2 px-6 text-red-600 font-semibold border-t border-gray-100">
-                🚪 Keluar
-            </a>
-        </div>
-    </header>
-
-    <main class="flex-1 max-w-7xl mx-auto px-6 py-8">
-        @yield('content')
-    </main>
-
-    <footer class="bg-white border-t border-gray-200 text-center py-5 text-sm text-gray-600">
-        © {{ date('Y') }} <span class="font-semibold text-indigo-600">LinguEdu</span> — All rights reserved
-    </footer>
+        {{-- BOTTOM NAV (phones & tablets) --}}
+        <nav class="le-bottomnav" aria-label="Navigasi bawah">
+            @foreach ($memberNav as $item)
+                @php $active = request()->routeIs(...$item['match']); @endphp
+                <a href="{{ route($item['route']) }}" class="{{ $active ? 'is-active' : '' }}">
+                    <i class="bi {{ $active ? $item['iconActive'] : $item['icon'] }}"></i>
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+    </div>
 
     <script>
-        const menuBtn = document.getElementById("menuBtn");
-        const mobileMenu = document.getElementById("mobileMenu");
-        const profileBtn = document.getElementById("profileBtn");
-        const profileMenu = document.getElementById("profileMenu");
+        (function() {
+            const menuBtn = document.getElementById("menuBtn");
+            const sidebar = document.getElementById("sidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            const profileBtn = document.getElementById("profileBtn");
+            const profileMenu = document.getElementById("profileMenu");
 
-        menuBtn?.addEventListener("click", () => {
-            mobileMenu.classList.toggle("hidden");
-        });
-
-        profileBtn?.addEventListener("click", () => {
-            profileMenu.classList.toggle("hidden");
-        });
-
-        document.addEventListener("click", (e) => {
-            if (profileBtn && profileMenu) {
-                if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
-                    profileMenu.classList.add("hidden");
-                }
+            function setSidebar(open) {
+                sidebar?.classList.toggle("is-open", open);
+                overlay?.classList.toggle("is-open", open);
             }
-        });
+
+            menuBtn?.addEventListener("click", () => setSidebar(!sidebar.classList.contains("is-open")));
+            overlay?.addEventListener("click", () => setSidebar(false));
+
+            profileBtn?.addEventListener("click", () => {
+                profileMenu.classList.toggle("hidden");
+            });
+
+            document.addEventListener("click", (e) => {
+                if (profileBtn && profileMenu) {
+                    if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+                        profileMenu.classList.add("hidden");
+                    }
+                }
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    setSidebar(false);
+                    profileMenu?.classList.add("hidden");
+                }
+            });
+        })();
     </script>
+    @stack('scripts')
 </body>
+
 </html>

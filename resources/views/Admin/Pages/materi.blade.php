@@ -2,34 +2,34 @@
 @section('title', 'Manajemen Materi')
 
 @section('content')
-    <div class="p-6">
+    <div class="le-admin-page">
 
         {{-- HEADER --}}
-        <div class="flex justify-between items-center mb-6">
+        <div class="le-page-head">
             <div>
-                <h1 class="text-3xl font-bold text-gray-800">Manajemen Materi</h1>
-                <p class="text-sm text-gray-500 mt-1">
+                <h1>Manajemen Materi</h1>
+                <p class="text-sm text-slate-500 mt-1">
                     Kelola materi per kursus (bahasa + paket) dan atur level pembelajarannya.
                 </p>
             </div>
 
             <button onclick="openAddModal()"
-                class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 shadow text-sm font-semibold">
-                + Tambah Materi
+                class="le-btn le-btn--primary">
+                <i class="bi bi-plus-lg"></i> Tambah Materi
             </button>
         </div>
 
         {{-- TABLE LIST MATERI --}}
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <table class="w-full border-collapse">
-                <thead class="bg-gray-100">
+        <div class="le-card le-table-wrap">
+            <table class="le-table">
+                <thead>
                     <tr>
-                        <th class="p-4 text-left w-1/5">Judul</th>
-                        <th class="p-4 text-left w-1/5">Kursus</th>
-                        <th class="p-4 text-center w-1/12">Level</th>
-                        <th class="p-4 text-center w-1/12">Tipe</th>
-                        <th class="p-4 text-left w-2/5">Konten</th>
-                        <th class="p-4 text-center w-1/6">Aksi</th>
+                        <th class="text-left w-1/5">Judul</th>
+                        <th class="text-left w-1/5">Kursus</th>
+                        <th class="text-center w-1/12">Level</th>
+                        <th class="text-center w-1/12">Tipe</th>
+                        <th class="text-left w-2/5">Konten</th>
+                        <th class="text-center w-1/6">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="materiList"></tbody>
@@ -40,82 +40,82 @@
     {{-- ===========================
         MODAL TAMBAH MATERI
     ============================ --}}
-    <div id="addModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-11/12 md:w-2/3 lg:w-1/2 rounded-xl p-6 shadow-lg max-h-[90vh] overflow-y-auto">
+    <div id="addModal" class="le-modal-backdrop hidden">
+        <div class="le-modal le-modal--lg">
 
-            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Tambah Materi</h2>
+            <h2 class="text-xl font-extrabold mb-5">Tambah Materi</h2>
 
 
 
             {{-- PAKET --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Paket</label>
-                <select id="addPaket" class="w-full border p-2 rounded-lg mt-1 text-sm bg-gray-50">
+                <label class="le-label">Paket</label>
+                <select id="addPaket" class="le-input mt-1">
                     <option value="">-- Pilih Paket --</option>
                 </select>
             </div>
 
             {{-- BAHASA --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Bahasa</label>
-                <select id="addBahasa" class="w-full border p-2 rounded-lg mt-1 text-sm bg-gray-50">
+                <label class="le-label">Bahasa</label>
+                <select id="addBahasa" class="le-input mt-1">
                     <option value="">-- Pilih Bahasa --</option>
                 </select>
-                <p class="text-xs text-gray-500 mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Sistem akan otomatis membuat / mencari kursus dari kombinasi paket + bahasa ini.
                 </p>
             </div>
 
             {{-- LEVEL --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Level</label>
+                <label class="le-label">Level</label>
                 <input id="addLevel" type="number" min="1" max="3"
-                    class="w-full border p-2 rounded-lg mt-1 text-sm" placeholder="Contoh: 1" value="1">
-                <p class="text-xs text-gray-500 mt-1">
+                    class="le-input mt-1" placeholder="Contoh: 1" value="1">
+                <p class="text-xs text-slate-500 mt-1">
                     Level 1 = materi awal, 2 = materi berikutnya, 3 = materi lanjutan.
                 </p>
             </div>
 
             {{-- JUDUL --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Judul Materi</label>
-                <input id="addJudul" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm"
+                <label class="le-label">Judul Materi</label>
+                <input id="addJudul" type="text" class="le-input mt-1"
                     placeholder="Contoh: Pengantar Grammar Dasar">
             </div>
             {{-- FILE VIDEO (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Upload Video (opsional)</label>
-                <input id="addVideoFile" type="file" accept="video/*" class="w-full border p-2 rounded-lg mt-1 text-sm">
-                <p class="text-xs text-gray-500 mt-1">
+                <label class="le-label">Upload Video (opsional)</label>
+                <input id="addVideoFile" type="file" accept="video/*" class="le-input mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Jika diisi, sistem akan menyimpan file ini sebagai video materi.
                 </p>
             </div>
 
             {{-- URL VIDEO (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">URL Video (opsional)</label>
-                <input id="addUrlVideo" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm"
+                <label class="le-label">URL Video (opsional)</label>
+                <input id="addUrlVideo" type="text" class="le-input mt-1"
                     placeholder="https://... (YouTube / link video)">
-                <p class="text-xs text-gray-500 mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Boleh diisi jika pakai YouTube / link lain. Jika hanya upload file, boleh dikosongkan.
                 </p>
             </div>
 
             {{-- TEKS TEORI (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Teks Teori (opsional)</label>
-                <textarea id="addTeksTeori" rows="5" class="w-full border p-2 rounded-lg mt-1 text-sm"
+                <label class="le-label">Teks Teori (opsional)</label>
+                <textarea id="addTeksTeori" rows="5" class="le-input mt-1"
                     placeholder="Isi materi teori di sini..."></textarea>
-                <p class="text-xs text-gray-500 mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Isi jika materi ini punya teks teori. Kalau kosong, bagian teori akan dikosongkan.
                 </p>
             </div>
 
-            <div class="flex justify-end mt-6">
-                <button onclick="closeAddModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeAddModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="saveAdd()" class="px-4 py-2 bg-blue-600 text-white rounded text-sm font-semibold">
+                <button onclick="saveAdd()" class="le-btn le-btn--primary">
                     Simpan
                 </button>
             </div>
@@ -125,69 +125,69 @@
     {{-- ===========================
         MODAL EDIT MATERI
     ============================ --}}
-    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-11/12 md:w-2/3 lg:w-1/2 rounded-xl p-6 shadow-lg max-h-[90vh] overflow-y-auto">
+    <div id="editModal" class="le-modal-backdrop hidden">
+        <div class="le-modal le-modal--lg">
 
-            <h2 class="text-2xl font-semibold mb-4 text-gray-800">Edit Materi</h2>
+            <h2 class="text-xl font-extrabold mb-5">Edit Materi</h2>
 
             <input type="hidden" id="editIndex">
 
             {{-- FILE VIDEO (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Upload Video Baru (opsional)</label>
-                <input id="editVideoFile" type="file" accept="video/*" class="w-full border p-2 rounded-lg mt-1 text-sm">
-                <p class="text-xs text-gray-500 mt-1">
+                <label class="le-label">Upload Video Baru (opsional)</label>
+                <input id="editVideoFile" type="file" accept="video/*" class="le-input mt-1">
+                <p class="text-xs text-slate-500 mt-1">
                     Jika diisi, akan mengganti file video yang sudah ada.
                 </p>
-                <p id="editVideoInfo" class="text-xs text-gray-500 mt-1"></p>
+                <p id="editVideoInfo" class="text-xs text-slate-500 mt-1"></p>
             </div>
 
             {{-- PAKET --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Paket</label>
-                <select id="editPaket" class="w-full border p-2 rounded-lg mt-1 text-sm bg-gray-50">
+                <label class="le-label">Paket</label>
+                <select id="editPaket" class="le-input mt-1">
                     <option value="">-- Pilih Paket --</option>
                 </select>
             </div>
 
             {{-- BAHASA --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Bahasa</label>
-                <select id="editBahasa" class="w-full border p-2 rounded-lg mt-1 text-sm bg-gray-50">
+                <label class="le-label">Bahasa</label>
+                <select id="editBahasa" class="le-input mt-1">
                     <option value="">-- Pilih Bahasa --</option>
                 </select>
             </div>
 
             {{-- LEVEL --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Level</label>
+                <label class="le-label">Level</label>
                 <input id="editLevel" type="number" min="1" max="3"
-                    class="w-full border p-2 rounded-lg mt-1 text-sm">
+                    class="le-input mt-1">
             </div>
 
             {{-- JUDUL --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Judul Materi</label>
-                <input id="editJudul" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm">
+                <label class="le-label">Judul Materi</label>
+                <input id="editJudul" type="text" class="le-input mt-1">
             </div>
 
             {{-- URL VIDEO (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">URL Video (opsional)</label>
-                <input id="editUrlVideo" type="text" class="w-full border p-2 rounded-lg mt-1 text-sm">
+                <label class="le-label">URL Video (opsional)</label>
+                <input id="editUrlVideo" type="text" class="le-input mt-1">
             </div>
 
             {{-- TEKS TEORI (opsional) --}}
             <div class="mb-4">
-                <label class="font-semibold text-sm">Teks Teori (opsional)</label>
-                <textarea id="editTeksTeori" rows="5" class="w-full border p-2 rounded-lg mt-1 text-sm"></textarea>
+                <label class="le-label">Teks Teori (opsional)</label>
+                <textarea id="editTeksTeori" rows="5" class="le-input mt-1"></textarea>
             </div>
 
-            <div class="flex justify-end mt-6">
-                <button onclick="closeEditModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+            <div class="flex justify-end gap-2 mt-6">
+                <button onclick="closeEditModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="saveEdit()" class="px-4 py-2 bg-yellow-500 text-white rounded text-sm font-semibold">
+                <button onclick="saveEdit()" class="le-btn le-btn--primary">
                     Update
                 </button>
             </div>
@@ -197,20 +197,20 @@
     {{-- ===========================
         MODAL DELETE
     ============================ --}}
-    <div id="deleteModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
-        <div class="bg-white w-96 rounded-xl p-6 shadow-lg text-center">
-            <h2 class="text-xl font-semibold mb-2 text-gray-800">Hapus Materi Ini?</h2>
-            <p class="text-sm text-gray-600 mb-4">
+    <div id="deleteModal" class="le-modal-backdrop hidden">
+        <div class="le-modal text-center" style="max-width:420px">
+            <h2 class="text-lg font-extrabold mt-1 mb-2">Hapus Materi Ini?</h2>
+            <p class="text-sm text-slate-600 mb-4">
                 Materi yang dihapus tidak bisa dikembalikan.
             </p>
 
             <input type="hidden" id="deleteIndex">
 
             <div class="flex justify-center mt-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-300 rounded mr-2 text-sm font-semibold">
+                <button onclick="closeDeleteModal()" class="le-btn le-btn--ghost">
                     Batal
                 </button>
-                <button onclick="confirmDelete()" class="px-4 py-2 bg-red-600 text-white rounded text-sm font-semibold">
+                <button onclick="confirmDelete()" class="le-btn le-btn--danger">
                     Hapus
                 </button>
             </div>
@@ -313,7 +313,7 @@
             if (!materis.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="p-6 text-center text-gray-400 text-sm">
+                        <td colspan="6" class="p-6 text-center text-slate-400 text-sm">
                             Belum ada materi.
                         </td>
                     </tr>`;
@@ -344,7 +344,7 @@
                         break;
                     default:
                         tipeBadge =
-                            `<span class="inline-block px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-500 font-semibold">-</span>`;
+                            `<span class="inline-block px-2 py-1 rounded-full text-xs bg-gray-100 text-slate-500 font-semibold">-</span>`;
                 }
 
                 const kontenParts = [];
@@ -373,7 +373,7 @@
                 // Teks teori
                 if (m.teks_teori) {
                     kontenParts.push(`
-                        <p class="text-xs text-gray-700 whitespace-pre-line">
+                        <p class="text-xs text-slate-700 whitespace-pre-line">
                             ${previewText(m.teks_teori, 120)}
                         </p>
                     `);
@@ -386,11 +386,11 @@
                 const originalIndex = materis.findIndex(x => x.id_materi === m.id_materi);
 
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="p-4 font-semibold text-gray-800 align-top">
+                    <tr >
+                        <td class="p-4 font-semibold text-slate-800 align-top">
                             ${m.judul}
                         </td>
-                        <td class="p-4 text-sm text-gray-700 align-top">
+                        <td class="p-4 text-sm text-slate-700 align-top">
                             ${courseLabel(m)}
                         </td>
                         <td class="p-4 text-center align-top text-xs font-semibold">
@@ -404,11 +404,11 @@
                         </td>
                         <td class="p-4 text-center align-top space-x-2">
                             <button onclick="openEditModal(${originalIndex})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-yellow-200 text-yellow-600 hover:bg-yellow-50"
-                                title="Edit">✏️</button>
+                                class="le-btn le-btn--warning-soft le-btn--icon"
+                                title="Edit"><i class="bi bi-pencil"></i></button>
                             <button onclick="openDeleteModal(${originalIndex})"
-                                class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-red-200 text-red-600 hover:bg-red-50"
-                                title="Hapus">🗑</button>
+                                class="le-btn le-btn--danger-soft le-btn--icon"
+                                title="Hapus"><i class="bi bi-trash3"></i></button>
                         </td>
                     </tr>
                 `;

@@ -3,146 +3,120 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>@yield('title', 'Admin Panel') - Admin LinguEdu</title>
 
-    {{-- Tailwind CDN --}}
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    {{-- Bootstrap CSS --}}
+    {{-- Bootstrap CSS (modal & komponen yang dipakai halaman admin) --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    {{-- Google Fonts --}}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-    </style>
+    @include('partials.head')
 </head>
 
-<body class="bg-gray-100 min-h-screen">
+@php
+    $apiUser = session('api_user') ?? [];
+    $adminName = $apiUser['name'] ?? ($apiUser['nama'] ?? null);
+    $adminRole = $apiUser['role'] ?? null;
+    $displayName = $adminRole === 'admin' ? $adminName ?? 'Admin' : auth()->user()->name ?? 'Admin';
 
-    {{-- 🔹 TOP NAVBAR ADMIN --}}
-    <header class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+    $adminNav = [
+        ['label' => 'Ringkasan', 'items' => [
+            ['route' => 'admin.dashboard', 'icon' => 'bi-grid-1x2', 'text' => 'Dashboard'],
+            ['route' => 'admin.users', 'icon' => 'bi-people', 'text' => 'Users'],
+        ]],
+        ['label' => 'Katalog', 'items' => [
+            ['route' => 'admin.paket', 'icon' => 'bi-box-seam', 'text' => 'Paket'],
+            ['route' => 'admin.bahasa', 'icon' => 'bi-translate', 'text' => 'Bahasa'],
+        ]],
+        ['label' => 'Konten Belajar', 'items' => [
+            ['route' => 'admin.materi', 'icon' => 'bi-collection-play', 'text' => 'Materi'],
+            ['route' => 'admin.teori', 'icon' => 'bi-book', 'text' => 'Teori'],
+            ['route' => 'admin.kuis', 'icon' => 'bi-patch-question', 'text' => 'Kuis'],
+            ['route' => 'admin.sertifikasi', 'icon' => 'bi-award', 'text' => 'Sertifikasi'],
+        ]],
+    ];
+@endphp
 
-            {{-- Logo + Nav --}}
-            <div class="flex items-center gap-8">
-                {{-- LOGO / BRAND --}}
-                <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2">
-                    <span class="text-lg font-extrabold text-indigo-600">LinguEdu</span>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">
-                        Admin
-                    </span>
-                </a>
+<body class="le-body">
+    <div class="le-shell">
 
-                {{-- NAV DESKTOP --}}
-                <nav class="hidden md:flex items-center gap-6 text-[14px] font-medium">
-                    <a href="{{ route('admin.dashboard') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.dashboard')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Dashboard
-                    </a>
-
-                    <a href="{{ route('admin.users') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.users')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Users
-                    </a>
-
-                    <a href="{{ route('admin.paket') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.paket')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Paket
-                    </a>
-
-                    <a href="{{ route('admin.bahasa') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.bahasa')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Bahasa
-                    </a>
-
-                    <a href="{{ route('admin.materi') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.materi')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Materi
-                    </a>
-
-                    <a href="{{ route('admin.teori') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.teori')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Teori
-                    </a>
-
-                    <a href="{{ route('admin.kuis') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.kuis')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Kuis
-                    </a>
-
-                    <a href="{{ route('admin.sertifikasi') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.sertifikasi')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Sertifikasi
-                    </a>
-{{-- 
-                    <a href="{{ route('admin.sertifikat') }}"
-                        class="pb-1 border-b-2 transition
-                       {{ request()->routeIs('admin.sertifikat')
-                           ? 'border-indigo-600 text-indigo-600'
-                           : 'border-transparent text-gray-700 hover:text-indigo-600 hover:border-indigo-200' }}">
-                        Sertifikat
-                    </a> --}}
-                </nav>
-            </div>
-
-            {{-- Kanan: Nama Admin + Logout --}}
-            <div class="flex items-center gap-3">
-                @php
-                    $apiUser = session('api_user') ?? [];
-                    $adminName = $apiUser['name'] ?? ($apiUser['nama'] ?? null);
-                    $adminRole = $apiUser['role'] ?? null;
-                @endphp
-
-                <span class="hidden md:inline text-sm text-gray-600">
-                    {{ $adminRole === 'admin' ? $adminName ?? 'Admin' : auth()->user()->name ?? 'Admin' }}
+        {{-- SIDEBAR --}}
+        <aside id="adminSidebar" class="le-sidebar le-sidebar--dark" aria-label="Navigasi admin">
+            <a href="{{ route('admin.dashboard') }}" class="le-brand">
+                <span class="le-brand__logo"><i class="bi bi-translate"></i></span>
+                <span>
+                    <span class="le-brand__name block">LinguEdu</span>
+                    <span class="le-brand__tag">ADMIN PANEL</span>
                 </span>
+            </a>
 
-                <a href="{{ route('logout.simulasi') }}"
-                    class="text-xs sm:text-sm px-3 py-1.5 rounded-full border border-gray-300
-              text-gray-600 hover:bg-gray-100 transition">
-                    Logout
+            <nav class="le-nav overflow-y-auto">
+                @foreach ($adminNav as $group)
+                    <span class="le-nav__label">{{ $group['label'] }}</span>
+                    @foreach ($group['items'] as $item)
+                        <a href="{{ route($item['route']) }}"
+                            class="le-nav__link {{ request()->routeIs($item['route']) ? 'is-active' : '' }}">
+                            <i class="bi {{ $item['icon'] }}"></i> {{ $item['text'] }}
+                        </a>
+                    @endforeach
+                @endforeach
+            </nav>
+
+            <div class="le-sidebar__foot">
+                <div class="rounded-2xl p-4 mb-3" style="background: rgba(255,255,255,.06)">
+                    <div class="flex items-center gap-3">
+                        <img class="le-avatar" alt=""
+                            src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=4f46e5&color=ffffff&bold=true">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white m-0 truncate">{{ $displayName }}</p>
+                            <p class="text-xs m-0" style="color:#8b93c4">Administrator</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ route('logout.simulasi') }}" class="le-nav__link le-nav__link--danger">
+                    <i class="bi bi-box-arrow-right"></i> Logout
                 </a>
             </div>
-        </div>
-    </header>
+        </aside>
+        <div id="adminOverlay" class="le-overlay"></div>
 
-    {{-- 🔹 KONTEN HALAMAN ADMIN --}}
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        @yield('content')
-    </main>
+        <div class="le-main">
+            {{-- TOP BAR --}}
+            <header class="le-topbar">
+                <button id="adminMenuBtn" type="button" class="le-icon-btn le-only-mobile" aria-label="Buka menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="le-topbar__title">@yield('title', 'Admin Panel')</h1>
+                <div class="le-topbar__spacer"></div>
+                <span class="le-badge le-badge--brand le-only-desktop"><i class="bi bi-shield-lock-fill"></i> Admin</span>
+                <div class="flex items-center gap-2">
+                    <img class="le-avatar" alt=""
+                        src="https://ui-avatars.com/api/?name={{ urlencode($displayName) }}&background=e0e7ff&color=4338ca&bold=true">
+                    <span class="hidden md:inline text-sm font-bold text-slate-700">{{ $displayName }}</span>
+                </div>
+            </header>
+
+            {{-- KONTEN HALAMAN ADMIN --}}
+            <main class="le-content le-fade-in" style="padding-bottom: 40px;">
+                @yield('content')
+            </main>
+        </div>
+    </div>
 
     {{-- Bootstrap JS --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function() {
+            const btn = document.getElementById('adminMenuBtn');
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('adminOverlay');
+            const set = (open) => {
+                sidebar.classList.toggle('is-open', open);
+                overlay.classList.toggle('is-open', open);
+            };
+            btn?.addEventListener('click', () => set(!sidebar.classList.contains('is-open')));
+            overlay?.addEventListener('click', () => set(false));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+        })();
+    </script>
 
     @stack('scripts')
 </body>

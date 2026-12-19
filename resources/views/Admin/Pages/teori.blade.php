@@ -5,8 +5,7 @@
 @section('content')
     {{-- DataTables + Bootstrap Icons CSS --}}
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-
+    
     <style>
         /* Custom Styling for a Brighter/Interactive Look */
         .fw-semibold-title {
@@ -31,13 +30,13 @@
         }
     </style>
 
-    <div class="container py-5">
+    <div class="le-admin-page">
 
         {{-- HEADER --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="le-page-head">
             <div>
-                <h2 class="fw-bold mb-1 fw-semibold-title">📘 Manajemen Teori</h2>
-                <p class="text-muted mb-0">
+                <h1 class="m-0">Manajemen Teori</h1>
+                <p>
                     Kelola konten teori untuk setiap materi pembelajaran.
                 </p>
             </div>
@@ -47,8 +46,8 @@
         </div>
 
         {{-- CARD TABEL --}}
-        <div class="card border-0 shadow-lg rounded-4">
-            <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0 fw-bold"><i class="bi bi-list-columns-reverse me-2"></i> Daftar Teori</h5>
             </div>
             <div class="card-body p-4">
@@ -78,7 +77,7 @@
     {{-- MODAL CREATE / EDIT TEORI --}}
     <div class="modal fade" id="modalTeori" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content rounded-4 shadow-lg">
+            <div class="modal-content">
                 <form id="formTeori">
                     <div class="modal-header bg-primary text-white rounded-top-4">
                         <h5 class="modal-title fw-bold" id="modalTeoriTitle"><i class="bi bi-journal-check me-2"></i> Tambah Teori</h5>
