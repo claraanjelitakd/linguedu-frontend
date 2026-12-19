@@ -9,8 +9,16 @@
         <h1 class="text-3xl font-extrabold text-slate-900 mt-3 mb-1">Admin Panel</h1>
         <p class="text-slate-500 m-0">Silakan login sebagai administrator.</p>
 
-        {{-- Form Login --}}
-        <form action="{{ route('admin.login.post') }}" method="POST" class="mt-8">
+        {{-- Pesan error login --}}
+        @if ($errors->any())
+            <div class="le-alert le-alert--danger mt-6">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <div>{{ $errors->first() }}</div>
+            </div>
+        @endif
+
+        {{-- Form Login: login.perform mengarahkan admin ke admin.dashboard --}}
+        <form action="{{ route('login.perform') }}" method="POST" class="mt-8">
             @csrf
 
             {{-- Email --}}
@@ -18,7 +26,7 @@
                 <label class="le-label" for="email">Email</label>
                 <div class="le-input-group">
                     <i class="bi bi-envelope"></i>
-                    <input id="email" type="email" name="email" required class="le-input" placeholder="admin@example.com">
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required class="le-input" placeholder="admin@example.com">
                 </div>
             </div>
 
@@ -39,7 +47,7 @@
 
         {{-- Link Back --}}
         <div class="text-center mt-8">
-            <a href="{{ route('login.simulasi') }}" class="text-sm font-bold text-brand-600 hover:text-brand-700">
+            <a href="{{ route('login') }}" class="text-sm font-bold text-brand-600 hover:text-brand-700">
                 Login sebagai User <i class="bi bi-arrow-right"></i>
             </a>
         </div>
